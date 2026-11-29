@@ -1,0 +1,20 @@
+
+# Sensitive configuration
+backend/config/database.php
+
+# Private uploads
+backend/uploads/
+backend/.env
+
+# Temporary files
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Editor settings
+.vscode/
+
+# Dependencies
+vendor/
+node_modules/
