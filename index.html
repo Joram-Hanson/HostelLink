@@ -1,184 +1,387 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Discover student accommodation around Ashesi University with HostelLink." />
-  <title>HostelLink | Browse Ashesi Hostels</title>
-  <link rel="preconnect" href="https://unpkg.com">
-  <link rel="preconnect" href="https://tile.openstreetmap.org">
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover comfortable and affordable student hostels near your university with HostelLink.">
+    <title>HostelLink | Find Your Next Hostel</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-  <header class="site-header">
-    <a class="brand" href="#" aria-label="HostelLink home">
-      <span class="brand-mark" aria-hidden="true">H</span>
-      <span>HostelLink</span>
-    </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-    <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <div class="nav-item has-menu">
-        <a href="#universities">Universities</a>
-        <div class="nav-dropdown" id="universityMenu">
-          <a href="#universities" data-university="Ashesi University">Ashesi University</a>
-          <a href="#universities" data-university="University of Ghana (Legon)">University of Ghana (Legon)</a>
-          <a href="#universities" data-university="Academic City University">Academic City University</a>
-          <a href="#universities" data-university="UPSA">UPSA</a>
-          <a href="#universities" data-university="KNUST">KNUST</a>
-        </div>
-      </div>
-      <a href="#hostelResults">Browse Hostels</a>
-      <div class="nav-item has-menu">
-        <a href="#how-it-works">How it works</a>
-        <div class="nav-dropdown">
-          <a href="#how-it-works">Find your university</a>
-          <a href="#how-it-works">Compare hostels</a>
-          <a href="#how-it-works">Request a visit</a>
-          <a href="#how-it-works">Make a reservation</a>
-        </div>
-      </div>
-      <a href="#about">About Us</a>
-      <div class="nav-item has-menu">
-        <a href="#contact">Contact/Help</a>
-        <div class="nav-dropdown">
-          <a href="#contact">Contact us</a>
-          <a href="#contact">Help &amp; support</a>
-          <a href="#contact">Email support</a>
-        </div>
-      </div>
-    </nav>
-    <div class="header-actions">
-      <a class="login-btn" href="#login">Log in</a>
-      <a class="signup-btn" href="#signup">Sign up</a>
-    </div>
-  </header>
 
-  <main>
-    <section class="intro page-width">
-      <div class="intro-heading">
-        <h1>Browse by Hostels</h1>
-        <p>Discover student accommodation around Ashesi University, Berekuso.</p>
-      </div>
-      <form class="search-panel" id="searchForm">
-        <label class="field alphabet-field">
-          <span>Alphabetical</span>
-          <select id="letterFilter" aria-label="Filter hostels alphabetically">
-            <option value="" selected>A–Z</option>
-            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
-            <option value="D">D</option><option value="E">E</option><option value="F">F</option>
-            <option value="G">G</option><option value="H">H</option><option value="I">I</option>
-            <option value="J">J</option><option value="K">K</option><option value="L">L</option>
-            <option value="M">M</option><option value="N">N</option><option value="O">O</option>
-            <option value="P">P</option><option value="Q">Q</option><option value="R">R</option>
-            <option value="S">S</option><option value="T">T</option><option value="U">U</option>
-            <option value="V">V</option><option value="W">W</option><option value="X">X</option>
-            <option value="Y">Y</option><option value="Z">Z</option>
-          </select>
-        </label>
-        <label class="field name-field">
-          <span>Hostel Name</span>
-          <input id="nameFilter" type="search" placeholder="Enter hostel name" list="hostelSuggestions" autocomplete="off" />
-          <datalist id="hostelSuggestions">
-            <option value="Columbiana Hostel"></option>
-            <option value="Masere Hostel"></option>
-            <option value="Hosanna Hostel"></option>
-            <option value="Charlotte Courts"></option>
-            <option value="Hostel 5"></option>
-          </datalist>
-        </label>
-        <label class="field">
-          <span>Type</span>
-          <select id="typeFilter">
-            <option value="">Any type</option>
-            <option value="Single">Single</option>
-            <option value="2-in-1">2-in-1</option>
-            <option value="3-in-1">3-in-1</option>
-            <option value="4-in-1">4-in-1</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>Budget / Semester</span>
-          <select id="budgetFilter">
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="header-container">
+            <a href="index.html" class="brand">
+                <img src="assets/icons/hostelLink-logo.jpg" alt="HostelLink logo">
+                <span>HostelLink</span>
+            </a>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <nav class="main-nav" id="mainNav">
+                <a href="#universities">Universities</a>
+                <a href="#all-hostels">Browse Hostels</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About Us</a>
+                <a href="#contact">Contact / Help</a>
+                <div class="mobile-auth">
+                    <a href="pages/login.html" class="login-link">Log In</a>
+                    <a href="pages/signup.html" class="signup-link">Sign Up</a>
+                </div>
+            </nav>
+
+            <div class="header-auth">
+                <a href="pages/login.html" class="login-link">Log In</a>
+                <a href="pages/signup.html" class="signup-link">Sign Up</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero-section" id="home">
+            <div class="hero-container">
+                <div class="hero-content">
+                    <span class="hero-label">YOUR CAMPUS. YOUR SPACE. YOUR HOME.</span>
+
+                    <h1>Find your next <span>hostel.</span></h1>
+
+                    <p>
+                        Discover comfortable and affordable student accommodation near your university.
+                        Explore hostels, compare room options and find a place that feels like home.
+                    </p>
+                </div>
+
+                
+<form class="hero-search" id="locationSearch">
+
+    <div class="search-field location-field">
+        <label for="locationInput">Where</label>
+        <input
+            type="text"
+            id="locationInput"
+            list="locationSuggestions"
+            placeholder="City, area or landmark"
+        >
+
+        <datalist id="locationSuggestions">
+            <option value="Berekuso">
+            <option value="Accra">
+            <option value="Legon">
+            <option value="Kumasi">
+            <option value="Academic City">
+        </datalist>
+    </div>
+
+    <div class="search-field">
+        <label for="universityFilter">University</label>
+        <select id="universityFilter">
+            <option value="">Any university</option>
+            <option value="Ashesi University">Ashesi University</option>
+            <option value="UPSA">UPSA</option>
+            <option value="KNUST">KNUST</option>
+            <option value="Academic City">Academic City</option>
+            <option value="University of Ghana">University of Ghana</option>
+        </select>
+    </div>
+
+    <div class="search-field">
+        <label for="budgetFilter">Budget / semester</label>
+        <select id="budgetFilter">
             <option value="">Any price</option>
-            <option value="under1000">Under GH₵1,000</option>
-            <option value="1000-2000">GH₵1,000–2,000</option>
-            <option value="2000-3000">GH₵2,000–3,000</option>
-            <option value="over3000">GH₵3,000+</option>
-          </select>
-        </label>
-        <button class="search-btn" type="submit">Search</button>
-      </form>
-    </section>
-
-    <section class="browse-layout page-width" id="hostelResults">
-      <aside class="map-column" aria-label="University map and campus image">
-        <div class="map-switch" role="tablist" aria-label="Map display">
-          <button class="map-tab active" id="mapTab" role="tab" aria-selected="true">Map</button>
-          <button class="map-tab" id="campusTab" role="tab" aria-selected="false">Ashesi University</button>
-        </div>
-        <div id="map" class="map-view" role="tabpanel" aria-label="Map of Ashesi University area"></div>
-        <div id="campusView" class="campus-view hidden" role="tabpanel" aria-label="Ashesi University campus photograph">
-          <img id="campusImage" alt="Ashesi University campus" />
-          <span class="campus-caption">Ashesi University · Berekuso</span>
-        </div>
-      </aside>
-
-      <section class="listings-column">
-        <div class="results-toolbar">
-          <h2 id="resultCount">5 Ashesi Hostels</h2>
-          <label class="sort-control">
-            <span>Sort</span>
-            <select id="sortFilter" aria-label="Sort hostel listings">
-              <option value="">Select</option>
-              <option value="price">Sort by price</option>
-              <option value="availability">Sort by availability</option>
-            </select>
-          </label>
-        </div>
-        <div class="active-filters" id="activeFilters" aria-live="polite"></div>
-        <div class="hostel-grid" id="hostelGrid"></div>
-        <p class="empty-state hidden" id="emptyState">No hostels match those filters. Try changing or clearing your search.</p>
-      </section>
-    </section>
-
-    <section class="how-section page-width" id="how-it-works">
-      <h2>Finding your student accommodation is simple</h2>
-      <p>Explore hostels, compare the details, and contact the accommodation provider to confirm availability and pricing.</p>
-    </section>
-  </main>
-
-  <footer class="site-footer" id="contact">
-    <div class="footer-content page-width">
-      <div class="footer-brand">
-        <a class="brand footer-logo" href="#"><span class="brand-mark">H</span><span>HostelLink</span></a>
-        <p>Discover student accommodation around your university with ease.</p>
-      </div>
-      <div class="footer-column">
-        <h3>Explore</h3>
-        <a href="#hostelResults">Browse Hostels</a>
-        <a href="#how-it-works">How it works</a>
-        <a href="#about">About Us</a>
-      </div>
-      <div class="footer-column" id="universities">
-        <h3>Universities</h3>
-        <a href="#universities">Ashesi University</a>
-        <a href="#universities">University of Ghana (Legon)</a>
-        <a href="#universities">Academic City University</a>
-        <a href="#universities">UPSA</a>
-        <a href="#universities">KNUST</a>
-      </div>
-      <div class="footer-column">
-        <h3>Contact</h3>
-        <a href="#contact">Contact Us</a>
-        <a href="#contact">Help &amp; Support</a>
-        <a href="mailto:">Email Support</a>
-      </div>
+            <option value="6000">Under GH₵6,000</option>
+            <option value="7000">GH₵6,000 – 7,000</option>
+            <option value="8000">GH₵7,000 – 8,000</option>
+            <option value="8001">Above GH₵8,000</option>
+        </select>
     </div>
-    <div class="footer-bottom page-width">© 2026 HostelLink. All rights reserved.</div>
-  </footer>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="script.js"></script>
+    <button type="submit" class="search-button">
+        <span>⌕</span> Search
+    </button>
+
+</form>
+
+            </div>
+        </section>
+
+        <!-- BROWSE BY UNIVERSITY -->
+        <section class="universities-section section-container" id="universities">
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">FIND YOUR CAMPUS</span>
+                    <h2>Browse by University</h2>
+                    <p>Explore student accommodation around your university.</p>
+                </div>
+            </div>
+
+            <div class="university-grid">
+                <a href="pages/universities/ashesi.html" class="university-card">
+                    <div class="university-logo">
+                        <img src="assets/Logo/ASHESI.png" alt="Ashesi University logo">
+                    </div>
+                    <h3>Ashesi University</h3>
+                    <span>Explore hostels <span class="arrow">→</span></span>
+                </a>
+
+                <a href="pages/universities/upsa.html" class="university-card">
+                    <div class="university-logo">
+                        <img src="assets/Logo/UPSA.png" alt="UPSA logo">
+                    </div>
+                    <h3>UPSA</h3>
+                    <span>Explore hostels <span class="arrow">→</span></span>
+                </a>
+
+                <a href="pages/universities/knust.html" class="university-card">
+                    <div class="university-logo">
+                        <img src="assets/Logo/KNUST.png" alt="KNUST logo">
+                    </div>
+                    <h3>KNUST</h3>
+                    <span>Explore hostels <span class="arrow">→</span></span>
+                </a>
+
+                <a href="pages/universities/acity.html" class="university-card">
+                    <div class="university-logo">
+                        <img src="assets/Logo/Acity.png" alt="Academic City logo">
+                    </div>
+                    <h3>Academic City</h3>
+                    <span>Explore hostels <span class="arrow">→</span></span>
+                </a>
+
+                <a href="pages/universities/legon.html" class="university-card">
+                    <div class="university-logo">
+                        <img src="assets/Logo/LEGON.png" alt="University of Ghana logo">
+                    </div>
+                    <h3>University of Ghana</h3>
+                    <span>Explore hostels <span class="arrow">→</span></span>
+                </a>
+            </div>
+        </section>
+
+        <!-- ALL HOSTELS -->
+        <section class="hostels-section section-container" id="all-hostels">
+            <div class="section-heading hostels-heading">
+                <div>
+                    <span class="section-eyebrow">EXPLORE ACCOMMODATION</span>
+                    <h2>All Hostels</h2>
+                    <p>Discover the newest hostels listed on HostelLink.</p>
+                </div>
+                <a href="pages/universities/ashesi.html" class="view-all-link">
+                    Explore hostels <span>→</span>
+                </a>
+            </div>
+
+            <div class="hostel-grid" id="homeHostelGrid"></div>
+        </section>
+
+        <!-- UNIVERSITY HOSTEL MANAGERS -->
+        <section class="managers-section" id="managers">
+            <div class="section-container">
+                <div class="section-heading managers-heading">
+                    <div>
+                        <span class="section-eyebrow">CONNECT WITH THE RIGHT PEOPLE</span>
+                        <h2>University Hostel Managers</h2>
+                        <p>Get in touch with hostel managers around your university.</p>
+                    </div>
+
+                    <div class="carousel-controls">
+                        <button type="button" id="managerPrev" aria-label="Previous managers">←</button>
+                        <button type="button" id="managerNext" aria-label="Next managers">→</button>
+                    </div>
+                </div>
+
+                <div class="manager-track" id="managerTrack"></div>
+            </div>
+        </section>
+
+        <!-- HOW HOSTELLINK WORKS -->
+        <section class="how-section" id="how-it-works">
+            <div class="section-container">
+                <div class="section-heading how-heading">
+                    <div>
+                        <span class="section-eyebrow">A SIMPLE WAY TO FIND YOUR SPACE</span>
+                        <h2>Every step in one place</h2>
+                        <p>From the first search to your first semester.</p>
+                    </div>
+                </div>
+
+                <div class="how-layout">
+
+                    <div class="process-column">
+                        <div class="process-list">
+
+                            <div class="process-step">
+                                <span class="step-number">01</span>
+                                <div>
+                                    <h3>Find a room</h3>
+                                    <p>Browse hostel photos, room types and semester prices.</p>
+                                </div>
+                            </div>
+
+                            <div class="process-step">
+                                <span class="step-number">02</span>
+                                <div>
+                                    <h3>Ask or visit</h3>
+                                    <p>Message the manager or choose an available visit slot.</p>
+                                </div>
+                            </div>
+
+                            <div class="process-step">
+                                <span class="step-number">03</span>
+                                <div>
+                                    <h3>Reserve</h3>
+                                    <p>Choose a space in a specific room for your semester.</p>
+                                </div>
+                            </div>
+
+                            <div class="process-step">
+                                <span class="step-number">04</span>
+                                <div>
+                                    <h3>Submit proof of payment</h3>
+                                    <p>Pay outside the platform and submit your reference for the manager to confirm.</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="reviews-panel">
+                        <h3 class="reviews-title">Student reviews</h3>
+
+                        <div class="review-list" id="reviewList">
+                            <article class="review-card">
+                                <div class="review-meta">
+                                    <strong>Old Hosanna</strong>
+                                    <span class="stars">★★★★★</span>
+                                </div>
+                                <p>Short walk to campus and water runs all day.</p>
+                            </article>
+
+                            <article class="review-card">
+                                <div class="review-meta">
+                                    <strong>Hostel 1</strong>
+                                    <span class="stars">★★★★☆</span>
+                                </div>
+                                <p>Noisy on weekends but the manager responds fast.</p>
+                            </article>
+
+                            <article class="review-card">
+                                <div class="review-meta">
+                                    <strong>Evandy Hostel</strong>
+                                    <span class="stars">★★☆☆☆</span>
+                                </div>
+                                <p>Rooms were smaller than the photos suggested.</p>
+                            </article>
+                        </div>
+
+                        <form class="review-form" id="reviewForm">
+                            <div class="review-select-row">
+                                <div class="review-field">
+                                    <label for="reviewHostel">Hostel</label>
+                                    <select id="reviewHostel" required>
+                                        <option value="">Select a hostel</option>
+                                        <option>Old Hosanna (Ashesi University)</option>
+                                        <option>Columbiana (Ashesi University)</option>
+                                        <option>Charlotte Courts (Ashesi University)</option>
+                                        <option>Masere (Ashesi University)</option>
+                                        <option>Dufie Platinum (Ashesi University)</option>
+                                    </select>
+                                </div>
+
+                                <div class="review-field rating-field">
+                                    <label for="reviewRating">Rating</label>
+                                    <select id="reviewRating" required>
+                                        <option value="">Rate</option>
+                                        <option value="5">5 stars</option>
+                                        <option value="4">4 stars</option>
+                                        <option value="3">3 stars</option>
+                                        <option value="2">2 stars</option>
+                                        <option value="1">1 star</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="review-field">
+                                <label for="reviewMessage">Your review</label>
+                                <textarea id="reviewMessage" rows="3" required></textarea>
+                            </div>
+
+                            <button type="submit" class="review-submit">Post review</button>
+                            <p class="review-note">
+                                Only logged-in students with a verified school email can post.
+                            </p>
+                            <p class="review-feedback" id="reviewFeedback" aria-live="polite"></p>
+                        </form>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="site-footer" id="about">
+        <div class="section-container">
+            <div class="footer-grid">
+
+                <div class="footer-brand-column">
+                    <a href="index.html" class="footer-brand">
+                        <img src="assets/icons/hostelLink-logo.jpg" alt="HostelLink logo">
+                        <span>HostelLink</span>
+                    </a>
+
+                    <p>
+                        Helping students find comfortable, convenient and affordable
+                        accommodation around their universities.
+                    </p>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Explore</h3>
+                    <a href="#universities">Universities</a>
+                    <a href="#all-hostels">Browse Hostels</a>
+                    <a href="#managers">Hostel Managers</a>
+                    <a href="#how-it-works">How It Works</a>
+                </div>
+
+                <div class="footer-column">
+                    <h3>Universities</h3>
+                    <a href="pages/universities/ashesi.html">Ashesi University</a>
+                    <a href="pages/universities/upsa.html">UPSA</a>
+                    <a href="pages/universities/knust.html">KNUST</a>
+                    <a href="pages/universities/acity.html">Academic City</a>
+                    <a href="pages/universities/legon.html">University of Ghana</a>
+                </div>
+
+                <div class="footer-column" id="contact">
+                    <h3>Get in touch</h3>
+                    <a href="mailto:info@hostellink.com">Email us</a>
+                    <a href="#contact">Contact / Help</a>
+                    <a href="#about">About HostelLink</a>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>© 2026 HostelLink. All rights reserved.</p>
+                <p>Made for students, by students.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/home.js"></script>
 </body>
 </html>

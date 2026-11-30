@@ -1,11 +1,13 @@
 
+/* HOSTEL DATA */
+
 const hostels = [
     {
         id: 1,
         name: "Charlotte Courts",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        image: "assets/images/ashesi/Charlotte Courts.jpeg",
+        image: "../../assets/images/ashesi/Charlotte Courts.jpeg",
         roomTypes: {
             "3-in-1": 5900,
             "2-in-1": 6800,
@@ -17,7 +19,7 @@ const hostels = [
         name: "Columbiana",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        image: "assets/images/ashesi/Columbiana Hostel.jpeg",
+        image: "../../assets/images/ashesi/Columbiana Hostel.jpeg",
         roomTypes: {
             "3-in-1": 5900,
             "2-in-1": 6900,
@@ -29,7 +31,7 @@ const hostels = [
         name: "Dufie Platinum",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        image: "assets/images/ashesi/Dufie Platinum.jpeg",
+        image: "../../assets/images/ashesi/Dufie Platinum.jpeg",
         roomTypes: {
             "3-in-1": 6100,
             "2-in-1": 7400,
@@ -41,7 +43,7 @@ const hostels = [
         name: "Hosanna",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        image: "assets/images/ashesi/Hosanna Hostel.jpeg",
+        image: "../../assets/images/ashesi/Hosanna Hostel.jpeg",
         roomTypes: {
             "3-in-1": 6300,
             "2-in-1": 7500,
@@ -53,7 +55,7 @@ const hostels = [
         name: "Masere",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        image: "assets/images/ashesi/masere.jpeg",
+        image: "../../assets/images/ashesi/masere.jpeg",
         roomTypes: {
             "3-in-1": 6100,
             "2-in-1": 7400,
@@ -62,59 +64,71 @@ const hostels = [
     }
 ];
 
-// Format prices in Ghana Cedis
+/* PRICE FUNCTIONS */
+
 function formatPrice(price) {
     return `GH₵${price.toLocaleString("en-GH")}`;
 }
 
-// Get the lowest available room price for a hostel
 function getStartingPrice(hostel) {
     return Math.min(...Object.values(hostel.roomTypes));
 }
 
-// Display hostel cards
+/* DISPLAY HOSTEL CARDS */
+
 function displayHostels(hostelList = hostels) {
-    const hostelContainer = document.getElementById("hostelContainer");
+    const hostelGrid = document.getElementById("hostelGrid");
+    const emptyState = document.getElementById("emptyState");
+    const resultCount = document.getElementById("resultCount");
 
-    if (!hostelContainer) return;
+    if (!hostelGrid) return;
 
-    hostelContainer.innerHTML = "";
+    hostelGrid.innerHTML = "";
+
+    if (resultCount) {
+        resultCount.textContent = `${hostelList.length} Ashesi Hostels`;
+    }
 
     if (hostelList.length === 0) {
-        hostelContainer.innerHTML = `
-            <p class="no-results">
-                No hostels found. Try changing your search.
-            </p>
-        `;
+        if (emptyState) emptyState.classList.remove("hidden");
         return;
     }
+
+    if (emptyState) emptyState.classList.add("hidden");
 
     hostelList.forEach(hostel => {
         const startingPrice = getStartingPrice(hostel);
 
-        const hostelCard = document.createElement("div");
+        const hostelCard = document.createElement("article");
         hostelCard.className = "hostel-card";
 
         hostelCard.innerHTML = `
-            <img
-                src="${hostel.image}"
-                alt="${hostel.name}"
-                class="hostel-image"
-            >
+            <div class="card-image-wrap">
+                <img
+                    src="${hostel.image}"
+                    alt="${hostel.name}"
+                    class="card-image"
+                    loading="lazy"
+                >
+                <span class="booking-label">Student accommodation</span>
+                <button class="favorite-btn" type="button" aria-label="Add ${hostel.name} to favourites">♡</button>
+                <span class="price-badge">
+                    From ${formatPrice(startingPrice)}
+                    <small>/ semester</small>
+                </span>
+            </div>
 
-            <div class="hostel-info">
+            <div class="card-content">
                 <h3>${hostel.name}</h3>
-
-                <p class="hostel-location">
-                    ${hostel.location}
-                </p>
-
-                <p class="hostel-price">
-                    From ${formatPrice(startingPrice)} / semester
-                </p>
-
+                <p class="location">📍 ${hostel.location}</p>
+                <div class="card-divider"></div>
+                <div class="amenities">
+                    <span class="amenity">Room options available</span>
+                    <span class="amenity">Ashesi University</span>
+                </div>
                 <button
                     class="view-hostel-btn"
+                    type="button"
                     onclick="viewHostel(${hostel.id})"
                 >
                     View Hostel
@@ -122,52 +136,86 @@ function displayHostels(hostelList = hostels) {
             </div>
         `;
 
-        hostelContainer.appendChild(hostelCard);
+        const image = hostelCard.querySelector(".card-image");
+
+        image.addEventListener("error", () => {
+            image.alt = `${hostel.name} image unavailable`;
+        });
+
+        const favoriteButton = hostelCard.querySelector(".favorite-btn");
+
+        favoriteButton.addEventListener("click", () => {
+            favoriteButton.classList.toggle("is-favorite");
+            favoriteButton.textContent =
+                favoriteButton.classList.contains("is-favorite") ? "♥" : "♡";
+        });
+
+        hostelGrid.appendChild(hostelCard);
     });
 }
 
-// Search and filter hostels
+/* SEARCH AND FILTER HOSTELS */
+
 function searchHostels() {
-    const nameInput = document.getElementById("hostelName");
-    const roomInput = document.getElementById("roomType");
-    const budgetInput = document.getElementById("budget");
-    const letterInput = document.getElementById("alphabet");
+    const name = document.getElementById("nameFilter")?.value.trim().toLowerCase() || "";
+    const room = document.getElementById("typeFilter")?.value || "";
+    const budgetValue = document.getElementById("budgetFilter")?.value || "";
+    const letter = document.getElementById("letterFilter")?.value || "";
 
-    const name = nameInput?.value.trim().toLowerCase() || "";
-    const room = roomInput?.value || "";
-    const budget = Number(budgetInput?.value) || Infinity;
-    const letter = letterInput?.value.trim().toUpperCase() || "";
+    const budget = budgetValue ? Number(budgetValue) : Infinity;
 
-    const filteredHostels = hostels.filter(hostel => {
+    let filteredHostels = hostels.filter(hostel => {
         const matchesName = hostel.name.toLowerCase().includes(name);
 
         const matchesRoom =
             !room || hostel.roomTypes[room] !== undefined;
 
-        const matchesBudget =
-            !room
-                ? getStartingPrice(hostel) <= budget
-                : (hostel.roomTypes[room] || Infinity) <= budget;
+        const lowestMatchingPrice = room
+            ? hostel.roomTypes[room] ?? Infinity
+            : getStartingPrice(hostel);
+
+        const matchesBudget = lowestMatchingPrice <= budget;
 
         const matchesLetter =
             !letter || hostel.name.toUpperCase().startsWith(letter);
 
-        return (
-            matchesName &&
-            matchesRoom &&
-            matchesBudget &&
-            matchesLetter
-        );
+        return matchesName && matchesRoom && matchesBudget && matchesLetter;
     });
 
-    displayHostels(filteredHostels);
+    sortHostels(filteredHostels);
 }
 
-// View individual hostel
+/* SORT HOSTELS */
+
+function sortHostels(hostelList) {
+    const sortValue = document.getElementById("sortFilter")?.value || "";
+
+    if (sortValue === "price-low") {
+        hostelList.sort((a, b) => getStartingPrice(a) - getStartingPrice(b));
+    }
+
+    if (sortValue === "price-high") {
+        hostelList.sort((a, b) => getStartingPrice(b) - getStartingPrice(a));
+    }
+
+    if (sortValue === "name") {
+        hostelList.sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    displayHostels(hostelList);
+}
+
+/* VIEW HOSTEL DETAILS */
+
 function viewHostel(id) {
     const hostel = hostels.find(item => item.id === id);
 
     if (!hostel) return;
+
+    if (hostel.name === "Columbiana") {
+        window.location.href = "../hostels/columbiana.html";
+        return;
+    }
 
     alert(
         `${hostel.name}\n\n` +
@@ -179,13 +227,160 @@ function viewHostel(id) {
     );
 }
 
-// Initialize page
+/* ACTIVE SEARCH FILTERS */
+
+function displayActiveFilters() {
+    const activeFilters = document.getElementById("activeFilters");
+
+    if (!activeFilters) return;
+
+    activeFilters.innerHTML = "";
+
+    const filters = [
+        { id: "letterFilter", label: "Letter" },
+        { id: "nameFilter", label: "Name" },
+        { id: "typeFilter", label: "Room type" },
+        { id: "budgetFilter", label: "Budget" }
+    ];
+
+    let hasFilters = false;
+
+    filters.forEach(filter => {
+        const input = document.getElementById(filter.id);
+
+        if (input && input.value) {
+            hasFilters = true;
+
+            const tag = document.createElement("span");
+            tag.className = "filter-tag";
+            tag.textContent = `${filter.label}: ${input.options?.[input.selectedIndex]?.text || input.value}`;
+
+            const removeButton = document.createElement("button");
+            removeButton.type = "button";
+            removeButton.textContent = "×";
+            removeButton.setAttribute("aria-label", `Remove ${filter.label} filter`);
+
+            removeButton.addEventListener("click", () => {
+                input.value = "";
+                searchHostels();
+                displayActiveFilters();
+            });
+
+            tag.appendChild(removeButton);
+            activeFilters.appendChild(tag);
+        }
+    });
+
+    if (hasFilters) {
+        const clearButton = document.createElement("button");
+        clearButton.className = "clear-all";
+        clearButton.type = "button";
+        clearButton.textContent = "Clear all";
+
+        clearButton.addEventListener("click", () => {
+            filters.forEach(filter => {
+                const input = document.getElementById(filter.id);
+                if (input) input.value = "";
+            });
+
+            document.getElementById("sortFilter").value = "";
+            searchHostels();
+            displayActiveFilters();
+        });
+
+        activeFilters.appendChild(clearButton);
+    }
+}
+
+/* MAP AND CAMPUS VIEW */
+
+function initializeMap() {
+    const mapElement = document.getElementById("map");
+
+    if (!mapElement || typeof L === "undefined") return;
+
+    const map = L.map("map").setView([5.7595, -0.2195], 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    L.marker([5.7595, -0.2195])
+        .addTo(map)
+        .bindPopup("<strong>Ashesi University</strong><br>Berekuso, Ghana")
+        .openPopup();
+
+    const mapTab = document.getElementById("mapTab");
+    const campusTab = document.getElementById("campusTab");
+    const campusView = document.getElementById("campusView");
+    const campusImage = document.getElementById("campusImage");
+
+    if (campusImage) {
+        campusImage.src = "../../assets/images/ashesi/Ashesi University.jpg";
+    }
+
+    mapTab?.addEventListener("click", () => {
+        mapElement.classList.remove("hidden");
+        campusView?.classList.add("hidden");
+
+        mapTab.classList.add("active");
+        campusTab?.classList.remove("active");
+
+        mapTab.setAttribute("aria-selected", "true");
+        campusTab?.setAttribute("aria-selected", "false");
+
+        setTimeout(() => map.invalidateSize(), 100);
+    });
+
+    campusTab?.addEventListener("click", () => {
+        mapElement.classList.add("hidden");
+        campusView?.classList.remove("hidden");
+
+        campusTab.classList.add("active");
+        mapTab?.classList.remove("active");
+
+        campusTab.setAttribute("aria-selected", "true");
+        mapTab?.setAttribute("aria-selected", "false");
+    });
+}
+
+/* MOBILE NAVIGATION */
+
+function initializeMobileMenu() {
+    const menuToggle = document.getElementById("menuToggle");
+    const mainNav = document.getElementById("mainNav");
+
+    if (!menuToggle || !mainNav) return;
+
+    menuToggle.addEventListener("click", () => {
+        const isOpen = mainNav.classList.toggle("open");
+
+        menuToggle.setAttribute("aria-expanded", String(isOpen));
+        menuToggle.setAttribute(
+            "aria-label",
+            isOpen ? "Close navigation" : "Open navigation"
+        );
+    });
+}
+
+/* INITIALIZE PAGE */
+
 document.addEventListener("DOMContentLoaded", () => {
     displayHostels();
 
-    const searchButton = document.getElementById("searchButton");
+    const searchForm = document.getElementById("searchForm");
+    const sortFilter = document.getElementById("sortFilter");
 
-    if (searchButton) {
-        searchButton.addEventListener("click", searchHostels);
-    }
+    searchForm?.addEventListener("submit", event => {
+        event.preventDefault();
+        searchHostels();
+        displayActiveFilters();
+    });
+
+    sortFilter?.addEventListener("change", () => {
+        searchHostels();
+    });
+
+    initializeMap();
+    initializeMobileMenu();
 });
