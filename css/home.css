@@ -1048,6 +1048,121 @@ img {
   }
 }
 
+/* BROWSE BY UNIVERSITY */
+
+.universities-section {
+  padding: 65px 5%;
+  background: #ffffff;
+}
+
+.universities-section .section-heading {
+  margin-bottom: 30px;
+}
+
+.section-subtitle {
+  color: #1d4e89;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.universities-section .section-heading h2 {
+  color: #102b50;
+  font-size: 30px;
+  margin: 8px 0;
+}
+
+.universities-section .section-heading p {
+  color: #667085;
+  font-size: 14px;
+}
+
+.universities-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.university-card {
+  min-height: 220px;
+  padding: 25px 15px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  color: #102b50;
+  background: #ffffff;
+  border: 1px solid #e3e8ef;
+  border-radius: 9px;
+  transition: 0.3s ease;
+}
+
+.university-card:hover {
+  transform: translateY(-6px);
+  border-color: #1d4e89;
+  box-shadow: 0 10px 25px rgba(16, 43, 80, 0.09);
+}
+
+.university-logo {
+  width: 110px;
+  height: 110px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+}
+
+.university-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.university-card h3 {
+  font-size: 14px;
+  line-height: 1.5;
+  margin: 5px 0 8px;
+}
+
+.university-card span {
+  color: #1d4e89;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* RESPONSIVE UNIVERSITY CARDS */
+
+@media (max-width: 1000px) {
+  .universities-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .universities-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+
+  .university-card {
+    min-height: 190px;
+    padding: 18px 10px;
+  }
+
+  .university-logo {
+    width: 85px;
+    height: 85px;
+  }
+
+  .universities-section .section-heading h2 {
+    font-size: 25px;
+  }
+}
+
 @media (max-width: 430px) {
   .hero-search {
     grid-template-columns: 1fr;

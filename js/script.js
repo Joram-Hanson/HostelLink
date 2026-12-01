@@ -205,6 +205,8 @@ function sortHostels(hostelList) {
     displayHostels(hostelList);
 }
 
+
+
 /* VIEW HOSTEL DETAILS */
 
 function viewHostel(id) {
@@ -212,19 +214,20 @@ function viewHostel(id) {
 
     if (!hostel) return;
 
-    if (hostel.name === "Columbiana") {
-        window.location.href = "../hostels/columbiana.html";
+    const hostelPages = {
+        "Charlotte Courts": "../hostels/charlotte-courts.html",
+        "Columbiana": "../hostels/columbiana.html",
+        "Dufie Platinum": "../hostels/dufie-platinum.html"
+    };
+
+    const page = hostelPages[hostel.name];
+
+    if (page) {
+        window.location.href = page;
         return;
     }
 
-    alert(
-        `${hostel.name}\n\n` +
-        `Location: ${hostel.location}\n\n` +
-        `Room prices per semester:\n` +
-        Object.entries(hostel.roomTypes)
-            .map(([room, price]) => `${room}: ${formatPrice(price)}`)
-            .join("\n")
-    );
+    alert(`${hostel.name} details page is coming soon.`);
 }
 
 /* ACTIVE SEARCH FILTERS */
