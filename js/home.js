@@ -2,6 +2,8 @@
 /* HOSTEL DATA */
 
 const homeHostels = [
+    /* ASHESI UNIVERSITY */
+
     {
         name: "Charlotte Courts",
         university: "Ashesi University",
@@ -9,7 +11,7 @@ const homeHostels = [
         image: "assets/images/ashesi/Charlotte Courts.jpeg",
         price: 5900,
         rooms: "3-in-1, 2-in-1, 1-in-1",
-        link: "pages/universities/ashesi.html"
+        link: "pages/hostels/charlotte-courts.html"
     },
     {
         name: "Columbiana",
@@ -27,7 +29,7 @@ const homeHostels = [
         image: "assets/images/ashesi/Dufie Platinum.jpeg",
         price: 6100,
         rooms: "3-in-1, 2-in-1, 1-in-1",
-        link: "pages/universities/ashesi.html"
+        link: "pages/hostels/dufie-platinum.html"
     },
     {
         name: "Hosanna",
@@ -36,7 +38,7 @@ const homeHostels = [
         image: "assets/images/ashesi/Hosanna Hostel.jpeg",
         price: 6300,
         rooms: "3-in-1, 2-in-1, 1-in-1",
-        link: "pages/universities/ashesi.html"
+        link: "pages/hostels/hosanna.html"
     },
     {
         name: "Masere",
@@ -45,187 +47,199 @@ const homeHostels = [
         image: "assets/images/ashesi/masere.jpeg",
         price: 6100,
         rooms: "3-in-1, 2-in-1, 1-in-1",
-        link: "pages/universities/ashesi.html"
+        link: "pages/hostels/masere.html"
     },
+
+    /* UPSA */
+
     {
-        name: "AC1",
-        university: "Academic City",
-        location: "Academic City",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/acity.html"
-    },
-    {
-        name: "AC2",
-        university: "Academic City",
-        location: "Academic City",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/acity.html"
-    },
-    {
-        name: "AC3",
-        university: "Academic City",
-        location: "Academic City",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/acity.html"
-    },
-    {
-        name: "AC4",
-        university: "Academic City",
-        location: "Academic City",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/acity.html"
-    },
-    {
-        name: "AC5",
-        university: "Academic City",
-        location: "Academic City",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/acity.html"
-    },
-    {
-        name: "UG1",
-        university: "University of Ghana",
-        location: "Legon, Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/legon.html"
-    },
-    {
-        name: "UG2",
-        university: "University of Ghana",
-        location: "Legon, Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/legon.html"
-    },
-    {
-        name: "UG3",
-        university: "University of Ghana",
-        location: "Legon, Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/legon.html"
-    },
-    {
-        name: "UG4",
-        university: "University of Ghana",
-        location: "Legon, Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/legon.html"
-    },
-    {
-        name: "UG5",
-        university: "University of Ghana",
-        location: "Legon, Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/legon.html"
-    },
-    {
-        name: "UPSA1",
+        name: "Ghana Hostels Limited",
         university: "UPSA",
         location: "Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/upsa.html"
+        image: "assets/images/upsa/Ghana Hostels Limited.jpg",
+        price: 5200,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/ghana-hostels-limited.html"
     },
     {
-        name: "UPSA2",
+        name: "Bani Hostel",
         university: "UPSA",
         location: "Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/upsa.html"
+        image: "assets/images/upsa/Bani Hostel.jpg",
+        price: 4800,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/bani-hostel.html"
     },
     {
-        name: "UPSA3",
+        name: "Am Main Hostel",
         university: "UPSA",
         location: "Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/upsa.html"
+        image: "assets/images/upsa/Am Main Hostel.jpg",
+        price: 4500,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/am-main-hostel.html"
     },
     {
-        name: "UPSA4",
+        name: "Heaven's Gate Hostel",
         university: "UPSA",
         location: "Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/upsa.html"
+        image: "assets/images/upsa/Heaven's Gate Hostel.jpg",
+        price: 5000,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/heavens-gate-hostel.html"
     },
     {
-        name: "UPSA5",
+        name: "Green Hostel",
         university: "UPSA",
         location: "Accra",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/upsa.html"
+        image: "assets/images/upsa/Green Hostel.jpg",
+        price: 4300,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/green-hostel.html"
     },
+
+    /* KNUST */
+
     {
-        name: "KNUST1",
+        name: "Franco Main Kumasi",
         university: "KNUST",
         location: "Kumasi",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/knust.html"
+        image: "assets/images/knust/francoMain.jpg",
+        price: 4200,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Franco Main Kumasi.html"
     },
     {
-        name: "KNUST2",
+        name: "Fordjour Memorial",
         university: "KNUST",
         location: "Kumasi",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/knust.html"
+        image: "assets/images/knust/fordjourMemorial.jpg",
+        price: 3900,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Fordjour Memorial.html"
     },
     {
-        name: "KNUST3",
+        name: "ABC Hostel",
         university: "KNUST",
         location: "Kumasi",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/knust.html"
+        image: "assets/images/knust/ABCHostel.jpg",
+        price: 4500,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/ABC Hostel.html"
     },
     {
-        name: "KNUST4",
+        name: "Amandah Hostel",
         university: "KNUST",
         location: "Kumasi",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/knust.html"
+        image: "assets/images/knust/AmandahHostel.jpg",
+        price: 4000,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Amandah Hostel.html"
     },
     {
-        name: "KNUST5",
+        name: "White House Hostel",
         university: "KNUST",
         location: "Kumasi",
-        image: "",
-        price: null,
-        rooms: "Room information coming soon",
-        link: "pages/universities/knust.html"
+        image: "assets/images/knust/WhitehouseHostel.jpg",
+        price: 4300,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/White House Hostel.html"
+    },
+
+    /* ACADEMIC CITY UNIVERSITY */
+
+    {
+        name: "ACity Hostel A",
+        university: "Academic City",
+        location: "Agbogba — On-campus",
+        image: "assets/images/acity/acityA.jpg",
+        price: 6000,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/ACity Hostel A.html"
+    },
+    {
+        name: "ACity Hostel B",
+        university: "Academic City",
+        location: "Agbogba — On-campus",
+        image: "assets/images/acity/acityB.jpg",
+        price: 6200,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/ACity Hostel B.html"
+    },
+    {
+        name: "Xtracity Hostels and Apartments",
+        university: "Academic City",
+        location: "Agbogba — Off-campus",
+        image: "assets/images/acity/xha.jpg",
+        price: 6800,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Xtracity Hostels and Apartments.html"
+    },
+    {
+        name: "Emmanuel Hostel",
+        university: "Academic City",
+        location: "Haatso — Off-campus",
+        image: "assets/images/acity/eh.jpg",
+        price: 6300,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Emmanuel Hostel.html"
+    },
+    {
+        name: "Lin-Mart Hostels and Apartment",
+        university: "Academic City",
+        location: "Haatso–Atomic — Off-campus",
+        image: "assets/images/acity/lmeh.jpg",
+        price: 7000,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Lin-Mart Hostels and Apartment.html"
+    },
+
+    /* UNIVERSITY OF GHANA — LEGON */
+
+    {
+        name: "African Union Hall (Pentagon)",
+        university: "University of Ghana",
+        location: "Legon, Accra",
+        image: "assets/images/legon/auhall.jpg",
+        price: 5000,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/African Union Hall (Pentagon).html"
+    },
+    {
+        name: "Evandy Hostel",
+        university: "University of Ghana",
+        location: "Legon, Accra",
+        image: "assets/images/legon/evandyh.jpg",
+        price: 5400,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Evandy Hostel.html"
+    },
+    {
+        name: "Bani International Students Hostel",
+        university: "University of Ghana",
+        location: "Legon, Accra",
+        image: "assets/images/legon/banihostel.jpg",
+        price: 4900,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Bani International Students Hostel.html"
+    },
+    {
+        name: "James Topp Nelson Yankah Hostel (TF Hostel)",
+        university: "University of Ghana",
+        location: "Legon, Accra",
+        image: "assets/images/legon/TFhostel.jpg",
+        price: 4700,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/James Topp Nelson Yankah Hostel (TF Hostel).html"
+    },
+    {
+        name: "Aseda Hostel Annex",
+        university: "University of Ghana",
+        location: "Legon, Accra",
+        image: "assets/images/legon/Asedah.jpg",
+        price: 4500,
+        rooms: "3-in-1, 2-in-1, 1-in-1",
+        link: "pages/hostels/Aseda Hostel Annex.html"
     }
 ];
 
@@ -238,6 +252,15 @@ function displayHostels(hostels) {
     if (!hostelGrid) return;
 
     hostelGrid.innerHTML = "";
+
+    if (hostels.length === 0) {
+        hostelGrid.innerHTML = `
+            <p class="no-hostels-message">
+                No hostels match your search. Try changing your filters.
+            </p>
+        `;
+        return;
+    }
 
     hostels.forEach(hostel => {
         const imageContent = hostel.image
@@ -274,7 +297,6 @@ function displayHostels(hostels) {
 }
 
 displayHostels(homeHostels);
-
 
 
 /* LOCATION, UNIVERSITY AND BUDGET SEARCH */
@@ -337,7 +359,6 @@ if (locationSearch) {
 }
 
 
-
 /* MOBILE NAVIGATION */
 
 const menuToggle = document.getElementById("menuToggle");
@@ -357,7 +378,6 @@ if (menuToggle && mainNav) {
         });
     });
 }
-
 
 
 /* UNIVERSITY HOSTEL MANAGERS */
@@ -411,41 +431,41 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "AC1",
+        hostel: "ACity Hostel A",
         university: "Academic City",
-        location: "Academic City",
+        location: "Agbogba",
         contact: ""
     },
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "AC2",
+        hostel: "ACity Hostel B",
         university: "Academic City",
-        location: "Academic City",
+        location: "Agbogba",
         contact: ""
     },
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "AC3",
+        hostel: "Xtracity Hostels and Apartments",
         university: "Academic City",
-        location: "Academic City",
+        location: "Agbogba",
         contact: ""
     },
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "AC4",
+        hostel: "Emmanuel Hostel",
         university: "Academic City",
-        location: "Academic City",
+        location: "Haatso",
         contact: ""
     },
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "AC5",
+        hostel: "Lin-Mart Hostels and Apartment",
         university: "Academic City",
-        location: "Academic City",
+        location: "Haatso–Atomic",
         contact: ""
     },
 
@@ -454,7 +474,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UG1",
+        hostel: "African Union Hall (Pentagon)",
         university: "University of Ghana",
         location: "Legon, Accra",
         contact: ""
@@ -462,7 +482,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UG2",
+        hostel: "Evandy Hostel",
         university: "University of Ghana",
         location: "Legon, Accra",
         contact: ""
@@ -470,7 +490,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UG3",
+        hostel: "Bani International Students Hostel",
         university: "University of Ghana",
         location: "Legon, Accra",
         contact: ""
@@ -478,7 +498,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UG4",
+        hostel: "James Topp Nelson Yankah Hostel (TF Hostel)",
         university: "University of Ghana",
         location: "Legon, Accra",
         contact: ""
@@ -486,7 +506,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UG5",
+        hostel: "Aseda Hostel Annex",
         university: "University of Ghana",
         location: "Legon, Accra",
         contact: ""
@@ -497,7 +517,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UPSA1",
+        hostel: "Ghana Hostels Limited",
         university: "UPSA",
         location: "Accra",
         contact: ""
@@ -505,7 +525,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UPSA2",
+        hostel: "Bani Hostel",
         university: "UPSA",
         location: "Accra",
         contact: ""
@@ -513,7 +533,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UPSA3",
+        hostel: "Am Main Hostel",
         university: "UPSA",
         location: "Accra",
         contact: ""
@@ -521,7 +541,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UPSA4",
+        hostel: "Heaven's Gate Hostel",
         university: "UPSA",
         location: "Accra",
         contact: ""
@@ -529,7 +549,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "UPSA5",
+        hostel: "Green Hostel",
         university: "UPSA",
         location: "Accra",
         contact: ""
@@ -540,7 +560,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "KNUST1",
+        hostel: "Franco Main Kumasi",
         university: "KNUST",
         location: "Kumasi",
         contact: ""
@@ -548,7 +568,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "KNUST2",
+        hostel: "Fordjour Memorial",
         university: "KNUST",
         location: "Kumasi",
         contact: ""
@@ -556,7 +576,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "KNUST3",
+        hostel: "ABC Hostel",
         university: "KNUST",
         location: "Kumasi",
         contact: ""
@@ -564,7 +584,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "KNUST4",
+        hostel: "Amandah Hostel",
         university: "KNUST",
         location: "Kumasi",
         contact: ""
@@ -572,7 +592,7 @@ const hostelManagers = [
     {
         name: "Manager details coming soon",
         initials: "HM",
-        hostel: "KNUST5",
+        hostel: "White House Hostel",
         university: "KNUST",
         location: "Kumasi",
         contact: ""
@@ -613,7 +633,6 @@ if (managerTrack) {
         managerTrack.appendChild(card);
     });
 }
-
 
 
 /* MANAGER CAROUSEL */

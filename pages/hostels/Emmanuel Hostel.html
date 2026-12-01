@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Explore Emmanuel Hostel in Haatso, Accra, near Academic City University.">
+<title>Emmanuel Hostel | HostelLink</title>
+
+<link rel="stylesheet" href="../../css/style.css">
+<link rel="stylesheet" href="../../css/hostel-details.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="../../index.html" class="brand">
+        <img src="../../assets/icons/hostelLink-logo.jpg" alt="HostelLink">
+        HostelLink
+    </a>
+    <nav class="nav-links">
+        <a href="../../index.html">Universities</a>
+        <a href="../../index.html">Browse Hostels</a>
+        <a href="../../index.html">How it works</a>
+        <a href="../../index.html">About Us</a>
+        <a href="../../index.html">Contact/Help</a>
+    </nav>
+    <div class="nav-actions">
+        <a class="nav-button" href="../../index.html">Log in</a>
+        <a class="nav-button primary" href="../../index.html">Sign up</a>
+    </div>
+</header>
+
+<main class="container">
+
+    <div class="breadcrumb">
+        <a href="../../index.html">Universities</a> /
+        <a href="../universities/acity.html">Academic City</a> /
+        <span>Emmanuel Hostel</span>
+    </div>
+
+    <!-- PHOTO GALLERY -->
+    <section class="gallery">
+        <div class="main-photo gallery-item">
+            <img src="../../assets/images/university/img_4.jpeg"
+                 alt="General hostel view"
+                 onclick="openImage(this.src)">
+        </div>
+
+        <div class="small-photos">
+            <div class="gallery-item">
+                <img src="../../assets/images/university/img_b1a.jpeg"
+                     alt="Private student room"
+                     onclick="openImage(this.src)">
+            </div>
+            <div class="gallery-item">
+                <img src="../../assets/images/university/img_b2b.jpeg"
+                     alt="Two student room"
+                     onclick="openImage(this.src)">
+            </div>
+            <div class="gallery-item">
+                <img src="../../assets/images/university/img_c4.jpeg"
+                     alt="Hostel corridor"
+                     onclick="openImage(this.src)">
+            </div>
+            <div class="gallery-item">
+                <img src="../../assets/images/university/img_k2.jpeg"
+                     alt="Hostel kitchen"
+                     onclick="openImage(this.src)">
+            </div>
+        </div>
+    </section>
+
+    <div class="details-layout">
+
+        <!-- LEFT CONTENT -->
+        <section class="left-content">
+
+            <span class="booking-label">For booking</span>
+            <h1 class="hostel-title">Emmanuel Hostel</h1>
+            <p class="location-line">Haatso, Accra, Ghana — Off-campus</p>
+
+            <div class="selected-price" id="mainPrice">
+                GH₵6,300 <small>/ semester</small>
+            </div>
+            <span class="room-label" id="selectedRoomLabel">3-in-1 selected</span>
+
+            <!-- HOSTEL STATISTICS -->
+            <div class="hostel-stats">
+                <div class="stat">
+                    <strong>—</strong>
+                    <small>Total rooms</small>
+                </div>
+                <div class="stat">
+                    <strong>—</strong>
+                    <small>Hostel floors</small>
+                </div>
+                <div class="stat">
+                    <strong>—</strong>
+                    <small>Year built</small>
+                </div>
+            </div>
+
+            <!-- ROOM TYPES -->
+            <h2 class="section-heading">Choose your room type</h2>
+
+            <div class="room-options">
+                <button class="room-option" data-room="1-in-1"
+                        onclick="selectRoom('1-in-1')">
+                    <strong>1-in-1</strong>
+                    <span>Private occupancy</span>
+                    <b>GH₵9,800</b>
+                </button>
+
+                <button class="room-option" data-room="2-in-1"
+                        onclick="selectRoom('2-in-1')">
+                    <strong>2-in-1</strong>
+                    <span>Two students sharing</span>
+                    <b>GH₵7,800</b>
+                </button>
+
+                <button class="room-option active" data-room="3-in-1"
+                        onclick="selectRoom('3-in-1')">
+                    <strong>3-in-1</strong>
+                    <span>Three students sharing</span>
+                    <b>GH₵6,300</b>
+                </button>
+            </div>
+
+            <!-- SECTION NAVIGATION -->
+            <nav class="tabs" aria-label="Hostel information">
+                <button class="tab-button active"
+                        onclick="openTab('overview',this)">Overview</button>
+                <button class="tab-button"
+                        onclick="openTab('features',this)">Features</button>
+                <button class="tab-button"
+                        onclick="openTab('amenities',this)">Amenities</button>
+                <button class="tab-button"
+                        onclick="openTab('location',this)">Location</button>
+            </nav>
+
+            <!-- OVERVIEW -->
+            <section class="tab-panel" id="overview">
+                <h2>About this hostel</h2>
+                <p>
+                    Emmanuel Hostel provides student accommodation in
+                    Haatso, Accra, for students studying at Academic City
+                    University and other nearby institutions. Students can
+                    explore different room arrangements and compare prices
+                    when choosing their accommodation.
+                </p>
+                <p class="owner-note">
+                    Hostel information and facilities are subject to
+                    confirmation by the hostel management. Contact details
+                    will be made available through the HostelLink platform.
+                </p>
+            </section>
+
+            <!-- FEATURES -->
+            <section class="tab-panel" id="features">
+                <div class="features-heading">
+                    <h2>Room Features</h2>
+                    <button class="add-items-button" id="addItemsButton"
+                            onclick="openAddons()" hidden>
+                        + Add items
+                    </button>
+                </div>
+
+                <p id="roomDescription"></p>
+                <div class="features-grid" id="featuresGrid"></div>
+                <p class="feature-note" id="featureNote"></p>
+
+                <div class="summary-row">
+                    <span>Optional items added</span>
+                    <strong id="addonTotal">GH₵0</strong>
+                </div>
+            </section>
+
+            <!-- AMENITIES -->
+            <section class="tab-panel" id="amenities">
+                <h2>Hostel Amenities</h2>
+                <p>
+                    The following are suggested facilities.
+                    Their availability must be confirmed by the hostel manager.
+                </p>
+
+                <div class="features-grid">
+                    <div class="feature">
+                        <strong>24-hour security</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                    <div class="feature">
+                        <strong>Reliable water supply</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                    <div class="feature">
+                        <strong>Wi-Fi access</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                    <div class="feature">
+                        <strong>Parking space</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                    <div class="feature">
+                        <strong>Waste management</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                    <div class="feature">
+                        <strong>Backup water storage</strong>
+                        <small>To be confirmed</small>
+                    </div>
+                </div>
+            </section>
+
+            <!-- LOCATION -->
+            <section class="tab-panel" id="location">
+                <h2>Hostel Location</h2>
+                <p>Haatso, Accra, Ghana — Off-campus.</p>
+                <div class="map-panel">
+                    <strong>Emmanuel Hostel</strong>
+                    <p>Haatso, Accra, Ghana</p>
+                    <a href="https://www.google.com/maps/search/?api=1&query=Emmanuel+Hostel+Haatso+Accra+Ghana"
+                       target="_blank" rel="noopener">
+                        Find on Google Maps
+                    </a>
+                </div>
+            </section>
+
+        </section>
+
+        <!-- RIGHT SIDEBAR -->
+        <aside class="right-sidebar">
+
+            <!-- TOUR -->
+            <div class="sidebar-card">
+                <h2>Tour This Hostel</h2>
+                <p class="sidebar-intro">
+                    Choose your preferred day and time to visit.
+                    The manager will respond to your request.
+                </p>
+
+                <form id="tourForm">
+                    <label class="form-label" for="tourDate">Pick a day</label>
+                    <input class="field" type="date" id="tourDate" required>
+
+                    <label class="form-label">Preferred time</label>
+                    <div class="time-options">
+                        <button type="button" class="time-option"
+                                onclick="selectTime('Morning',this)">Morning</button>
+                        <button type="button" class="time-option"
+                                onclick="selectTime('Afternoon',this)">Afternoon</button>
+                        <button type="button" class="time-option"
+                                onclick="selectTime('Evening',this)">Evening</button>
+                    </div>
+
+                    <label class="form-label" for="tourMessage">
+                        Message to hostel manager
+                    </label>
+                    <textarea class="field" id="tourMessage"
+                              placeholder="Write a message (optional)"></textarea>
+
+                    <button class="action-button" type="submit">
+                        Request a Tour
+                    </button>
+                </form>
+
+                <p class="small-note">
+                    Your request is not confirmed until the manager responds.
+                </p>
+            </div>
+
+            <!-- BOOKING AND PAYMENT -->
+            <div class="sidebar-card">
+                <h2>Booking & Payment</h2>
+                <p class="sidebar-intro">Review your accommodation selection.</p>
+
+                <div class="summary-row">
+                    <span>Hostel</span><strong>Emmanuel Hostel</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Room type</span><strong id="summaryRoom">3-in-1</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Semester price</span><strong id="summaryPrice">GH₵6,300</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Optional upgrades</span><strong id="summaryAddons">GH₵0</strong>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total</span><strong id="summaryTotal">GH₵6,300</strong>
+                </div>
+
+                <h3 class="payment-heading">Payment Method</h3>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment"
+                           value="Mobile Money" checked>
+                    <span>
+                        <strong>Mobile Money</strong>
+                        <small>MTN MoMo, Telecel Cash, AT Money</small>
+                    </span>
+                </label>
+
+                <label class="payment-option">
+                    <input type="radio" name="payment" value="Bank Card">
+                    <span>
+                        <strong>Bank Card</strong>
+                        <small>Supported debit and credit cards</small>
+                    </span>
+                </label>
+
+                <button class="action-button" type="button"
+                        onclick="startBooking()">
+                    Reserve & Proceed to Payment
+                </button>
+
+                <p class="small-note">
+                    Reservations will have a 72-hour payment deadline.
+                    Unpaid reservations will expire and release the bed space.
+                </p>
+                <p class="small-note">
+                    Secure payment processing will be connected through
+                    Paystack during backend development.
+                </p>
+            </div>
+        </aside>
+    </div>
+
+    <!-- OTHER HOSTELS -->
+    <section class="other-hostels">
+        <div class="other-hostels-header">
+            <h2>Other Hostels to Book</h2>
+            <p>Explore other accommodation options around Academic City.</p>
+        </div>
+
+        <div class="hostel-carousel" id="hostelCarousel">
+
+            <a href="ACity%20Hostel%20A.html" class="hostel-card">
+                <div class="hostel-card-image">
+                    <img src="../../assets/images/acity/acityA.jpg"
+                         alt="ACity Hostel A">
+                </div>
+                <div class="hostel-card-content">
+                    <h3>ACity Hostel A</h3>
+                    <p>Agbogba — On-campus</p>
+                    <strong>From GH₵6,000 / semester</strong>
+                </div>
+            </a>
+
+            <a href="ACity%20Hostel%20B.html" class="hostel-card">
+                <div class="hostel-card-image">
+                    <img src="../../assets/images/acity/acityB.jpg"
+                         alt="ACity Hostel B">
+                </div>
+                <div class="hostel-card-content">
+                    <h3>ACity Hostel B</h3>
+                    <p>Agbogba — On-campus</p>
+                    <strong>From GH₵6,200 / semester</strong>
+                </div>
+            </a>
+
+            <a href="Xtracity%20Hostels%20and%20Apartments.html" class="hostel-card">
+                <div class="hostel-card-image">
+                    <img src="../../assets/images/acity/xha.jpg"
+                         alt="Xtracity Hostels and Apartments">
+                </div>
+                <div class="hostel-card-content">
+                    <h3>Xtracity Hostels and Apartments</h3>
+                    <p>Agbogba — Off-campus</p>
+                    <strong>From GH₵6,800 / semester</strong>
+                </div>
+            </a>
+
+            <a href="Lin-Mart%20Hostels%20and%20Apartment.html" class="hostel-card">
+                <div class="hostel-card-image">
+                    <img src="../../assets/images/acity/lmeh.jpg"
+                         alt="Lin-Mart Hostels and Apartment">
+                </div>
+                <div class="hostel-card-content">
+                    <h3>Lin-Mart Hostels and Apartment</h3>
+                    <p>Haatso–Atomic — Off-campus</p>
+                    <strong>From GH₵7,000 / semester</strong>
+                </div>
+            </a>
+        </div>
+    </section>
+</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="footer-inner">
+        <div class="footer-brand">
+            <h2>HostelLink</h2>
+            <p>Find your next student home.</p>
+        </div>
+        <div class="footer-links">
+            <a href="../../index.html">Universities</a>
+            <a href="../../index.html">Browse Hostels</a>
+            <a href="../../index.html">How it works</a>
+            <a href="../../index.html">About Us</a>
+            <a href="../../index.html">Contact/Help</a>
+        </div>
+        <p class="copyright">© 2026 HostelLink. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- IMAGE LIGHTBOX -->
+<div class="lightbox" id="lightbox"
+     onclick="closeImage()">
+    <button class="lightbox-close" type="button"
+            aria-label="Close image"
+            onclick="event.stopPropagation();closeImage()">×</button>
+    <img id="lightboxImage" src="" alt="Enlarged hostel photograph">
+</div>
+
+<!-- ADD-ON DIALOG -->
+<div class="dialog-overlay" id="addonDialog"
+     aria-hidden="true"
+     onclick="if(event.target===this)closeAddons()">
+    <div class="addon-dialog" role="dialog"
+         aria-modal="true" aria-labelledby="addonTitle">
+        <button class="dialog-close" type="button"
+                onclick="closeAddons()" aria-label="Close">×</button>
+
+        <h2 id="addonTitle">Personalise Your Room</h2>
+        <p class="sidebar-intro">
+            Choose optional upgrades for your private room.
+            Sample prices are for demonstration only.
+        </p>
+
+        <div class="addon-list">
+            <div class="addon-row">
+                <div><strong>Air Conditioner</strong><small>Cooling upgrade</small></div>
+                <button type="button" id="addon-ac" onclick="toggleAddon('ac')">Add +</button>
+            </div>
+            <div class="addon-row">
+                <div><strong>Extra Study Desk & Chair</strong><small>Additional study space</small></div>
+                <button type="button" id="addon-desk" onclick="toggleAddon('desk')">Add +</button>
+            </div>
+            <div class="addon-row">
+                <div><strong>Bedside Table</strong><small>Additional storage</small></div>
+                <button type="button" id="addon-table" onclick="toggleAddon('table')">Add +</button>
+            </div>
+            <div class="addon-row">
+                <div><strong>Standing Fan</strong><small>Additional cooling</small></div>
+                <button type="button" id="addon-fan" onclick="toggleAddon('fan')">Add +</button>
+            </div>
+            <div class="addon-row">
+                <div><strong>Reading Lamp</strong><small>Extra room lighting</small></div>
+                <button type="button" id="addon-lamp" onclick="toggleAddon('lamp')">Add +</button>
+            </div>
+        </div>
+
+        <p class="feature-note">
+            Sample prices only. The owner must approve actual add-on prices.
+        </p>
+        <div class="summary-row">
+            <span>Added items total</span>
+            <strong id="dialogAddonTotal">GH₵0</strong>
+        </div>
+        <button class="action-button" type="button" onclick="closeAddons()">
+            Done
+        </button>
+    </div>
+</div>
+
+<script src="../../js/Emmanuel%20Hostel.js"></script>
+</body>
+</html>
