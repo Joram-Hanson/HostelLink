@@ -1,0 +1,171 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Create your HostelLink student account and find your next student accommodation.">
+    <title>Create Account | HostelLink</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../css/auth.css">
+</head>
+<body>
+
+    <header class="auth-header">
+        <a href="../index.html" class="auth-brand">
+            <img src="../assets/icons/hostelLink-logo.jpg" alt="HostelLink logo">
+            <span>HostelLink</span>
+        </a>
+
+        <div class="auth-header-action">
+            <span>Have an account?</span>
+            <a href="login.html" class="header-button">Log in</a>
+        </div>
+    </header>
+
+    <main class="auth-main signup-main">
+        <section class="auth-card signup-card">
+
+            <div class="progress-area">
+                <div class="progress-track">
+                    <span class="progress-fill"></span>
+                </div>
+
+                <div class="progress-labels">
+                    <span>Step 1 of 2 · Your details</span>
+                    <span>Next: Verify your email</span>
+                </div>
+            </div>
+
+            <div class="auth-heading">
+                <h1>Create your <span>HostelLink</span> account</h1>
+                <p>Find hostels, request tours and manage your accommodation in one place.</p>
+            </div>
+
+            <form id="signupForm" class="auth-form">
+
+                <div class="form-field">
+                    <label for="firstName">First name</label>
+                    <input
+                        type="text"
+                        id="firstName"
+                        name="firstName"
+                        autocomplete="given-name"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="middleName">Middle name <span class="optional">(optional)</span></label>
+                    <input
+                        type="text"
+                        id="middleName"
+                        name="middleName"
+                        autocomplete="additional-name"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="lastName">Last name</label>
+                    <input
+                        type="text"
+                        id="lastName"
+                        name="lastName"
+                        autocomplete="family-name"
+                        required
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="phone">Mobile number</label>
+                    <div class="phone-input">
+                        <span>+233</span>
+                        <input
+                            type="tel"
+                            id="phone"
+                            name="phone"
+                            placeholder="24 123 4567"
+                            autocomplete="tel-national"
+                            inputmode="numeric"
+                            pattern="(?:0?[0-9]{9})"
+                            maxlength="10"
+                            required
+                        >
+                    </div>
+                    <small>Ghana numbers only. Enter your number starting with 0, like 024 123 4567.</small>
+                </div>
+
+                <div class="form-field">
+                    <label for="signupEmail">Email address</label>
+                    <input
+                        type="email"
+                        id="signupEmail"
+                        name="email"
+                        autocomplete="email"
+                        required
+                    >
+                    <small>We'll send a verification code to confirm it's yours.</small>
+                </div>
+
+                <div class="form-field">
+                    <label for="signupPassword">Create a password</label>
+
+                    <div class="password-input">
+                        <input
+                            type="password"
+                            id="signupPassword"
+                            name="password"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle" data-target="signupPassword">Show</button>
+                    </div>
+
+                    <div class="password-rules">
+                        <span class="password-rule" data-rule="length">○ At least 8 characters</span>
+                        <span class="password-rule" data-rule="uppercase">○ An uppercase letter</span>
+                        <span class="password-rule" data-rule="lowercase">○ A lowercase letter</span>
+                        <span class="password-rule" data-rule="number">○ A number</span>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="confirmPassword">Repeat the password</label>
+
+                    <div class="password-input">
+                        <input
+                            type="password"
+                            id="confirmPassword"
+                            name="confirmPassword"
+                            autocomplete="new-password"
+                            required
+                        >
+                        <button type="button" class="password-toggle" data-target="confirmPassword">Show</button>
+                    </div>
+                    <small id="passwordMatch" class="password-match"></small>
+                </div>
+
+                <div class="terms-row">
+                    <input type="checkbox" id="terms" name="terms" required>
+                    <label for="terms">I agree to the HostelLink <a href="#" id="termsLink">Terms of Use</a></label>
+                </div>
+
+                <button type="submit" class="auth-submit">Create account</button>
+
+                <p class="form-feedback" id="signupFeedback" aria-live="polite"></p>
+
+                <p class="auth-switch">
+                    Have an account? <a href="login.html">Log in</a>
+                </p>
+
+            </form>
+        </section>
+    </main>
+
+    <script src="../js/signup.js"></script>
+</body>
+</html>

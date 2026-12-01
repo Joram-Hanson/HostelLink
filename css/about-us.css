@@ -1,0 +1,270 @@
+/* 
+   HOSTELLINK ABOUT US PAGE
+ */
+
+.about-hero {
+  position: relative;
+  min-height: 510px;
+  background-image: url("../assets/images/university/background.jpg");
+  background-position: center;
+  background-size: cover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 65px 20px;
+  overflow: hidden;
+}
+
+.about-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(rgba(10, 27, 54, 0.72), rgba(10, 27, 54, 0.82));
+}
+
+.about-hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 850px;
+  text-align: center;
+  color: #ffffff;
+}
+
+.about-hero-content h1 {
+  color: #f07842;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+}
+
+.about-divider {
+  display: block;
+  color: #ffffff;
+  font-size: 12px;
+  letter-spacing: 4px;
+  margin-bottom: 25px;
+}
+
+.about-hero-content p {
+  font-size: 14px;
+  line-height: 1.8;
+  color: #f1f4f8;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+/* 
+   CONTACT INFORMATION
+ */
+
+.about-contact-section {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: #ffffff;
+  padding: 45px 7%;
+  max-width: 1200px;
+  margin: auto;
+}
+
+.about-contact-card {
+  text-align: center;
+  padding: 20px 35px;
+  border-right: 1px solid #e9edf2;
+}
+
+.about-contact-card:last-child {
+  border-right: none;
+}
+
+.about-contact-card img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  margin-bottom: 15px;
+}
+
+.about-contact-card h3 {
+  color: #142d50;
+  font-size: 15px;
+  font-weight: 800;
+  margin-bottom: 14px;
+  letter-spacing: 0.5px;
+}
+
+.about-contact-card p {
+  color: #777f8b;
+  font-size: 12px;
+  line-height: 1.8;
+  margin-bottom: 15px;
+}
+
+.about-contact-card a,
+.about-contact-card span {
+  color: #ed7541;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.about-contact-card a:hover {
+  color: #142d50;
+}
+
+/* =====================================
+   MEET THE TEAM
+===================================== */
+
+.team-section {
+  background: #f5f7fa;
+  padding: 65px 7%;
+  text-align: center;
+}
+
+.team-heading {
+  max-width: 650px;
+  margin: 0 auto 40px;
+}
+
+.team-heading h2 {
+  color: #142d50;
+  font-size: 30px;
+  font-weight: 800;
+  margin-bottom: 12px;
+}
+
+.team-divider {
+  display: block;
+  width: 55px;
+  height: 3px;
+  background: #ed7541;
+  margin: 0 auto 18px;
+  border-radius: 5px;
+}
+
+.team-heading p {
+  color: #687486;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 25px;
+  max-width: 1050px;
+  margin: 0 auto;
+}
+
+.team-card {
+  background: #ffffff;
+  padding: 30px 18px;
+  border-radius: 10px;
+  border: 1px solid #e8edf3;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(20, 45, 80, 0.09);
+}
+
+.team-card img {
+  width: 75px;
+  height: 75px;
+  object-fit: contain;
+  border-radius: 50%;
+  margin-bottom: 17px;
+}
+
+.team-card h3 {
+  color: #142d50;
+  font-size: 17px;
+  margin-bottom: 9px;
+}
+
+.team-card p {
+  color: #ed7541;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.6;
+  margin-bottom: 5px;
+}
+
+.team-card span {
+  color: #7b8491;
+  font-size: 12px;
+}
+
+/* 
+   RESPONSIVE DESIGN
+*/
+
+@media (max-width: 768px) {
+  .about-hero {
+    min-height: 520px;
+    padding: 55px 22px;
+  }
+
+  .about-hero-content h1 {
+    font-size: 30px;
+  }
+
+  .about-hero-content p {
+    font-size: 13px;
+    line-height: 1.75;
+  }
+
+  .about-contact-section {
+    grid-template-columns: 1fr;
+    padding: 25px 20px;
+  }
+
+  .about-contact-card {
+    border-right: none;
+    border-bottom: 1px solid #e9edf2;
+    padding: 25px 15px;
+  }
+
+  .about-contact-card:last-child {
+    border-bottom: none;
+  }
+
+  .team-section {
+    padding: 50px 20px;
+  }
+
+  .team-heading h2 {
+    font-size: 25px;
+  }
+
+  .team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+  }
+
+  .team-card {
+    padding: 25px 12px;
+  }
+
+  .team-card h3 {
+    font-size: 15px;
+  }
+
+  .team-card p {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+    max-width: 320px;
+  }
+
+  .about-hero-content h1 {
+    font-size: 27px;
+  }
+}
