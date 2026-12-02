@@ -217,7 +217,9 @@ function viewHostel(id) {
     const hostelPages = {
         "Charlotte Courts": "../hostels/charlotte-courts.html",
         "Columbiana": "../hostels/columbiana.html",
-        "Dufie Platinum": "../hostels/dufie-platinum.html"
+        "Dufie Platinum": "../hostels/dufie-platinum.html",
+        "Hosanna": "../hostels/hosanna.html",
+        "Masere": "../hostels/masere.html"
     };
 
     const page = hostelPages[hostel.name];
