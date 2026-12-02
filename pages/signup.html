@@ -50,37 +50,22 @@
 
                 <div class="form-field">
                     <label for="firstName">First name</label>
-                    <input
-                        type="text"
-                        id="firstName"
-                        name="firstName"
-                        autocomplete="given-name"
-                        required
-                    >
+                    <input type="text" id="firstName" name="firstName"
+                        autocomplete="given-name" required>
                 </div>
 
                 <div class="form-field">
                     <label for="middleName">Middle name <span class="optional">(optional)</span></label>
-                    <input
-                        type="text"
-                        id="middleName"
-                        name="middleName"
-                        autocomplete="additional-name"
-                    >
+                    <input type="text" id="middleName" name="middleName"
+                        autocomplete="additional-name">
                 </div>
 
                 <div class="form-field">
                     <label for="lastName">Last name</label>
-                    <input
-                        type="text"
-                        id="lastName"
-                        name="lastName"
-                        autocomplete="family-name"
-                        required
-                    >
+                    <input type="text" id="lastName" name="lastName"
+                        autocomplete="family-name" required>
                 </div>
 
-                <!-- UNIVERSITY SELECTION -->
                 <div class="form-field">
                     <label for="university">University</label>
 
@@ -96,7 +81,6 @@
                     <small>Use the official student email address issued by your university.</small>
                 </div>
 
-                <!-- STUDY LEVEL -->
                 <div class="form-field">
                     <label for="studyLevel">Study level</label>
 
@@ -112,17 +96,12 @@
 
                     <div class="phone-input">
                         <span>+233</span>
-                        <input
-                            type="tel"
-                            id="phone"
-                            name="phone"
+                        <input type="tel" id="phone" name="phone"
                             placeholder="24 123 4567"
                             autocomplete="tel-national"
                             inputmode="numeric"
                             pattern="(?:0?[0-9]{9})"
-                            maxlength="10"
-                            required
-                        >
+                            maxlength="10" required>
                     </div>
 
                     <small>Ghana numbers only. Enter your number starting with 0, like 024 123 4567.</small>
@@ -131,14 +110,9 @@
                 <div class="form-field">
                     <label for="signupEmail">University email address</label>
 
-                    <input
-                        type="email"
-                        id="signupEmail"
-                        name="email"
+                    <input type="email" id="signupEmail" name="email"
                         autocomplete="email"
-                        placeholder="yourname@university.edu.gh"
-                        required
-                    >
+                        placeholder="yourname@university.edu.gh" required>
 
                     <small>Your university email will be used for account verification.</small>
                 </div>
@@ -147,15 +121,11 @@
                     <label for="signupPassword">Create a password</label>
 
                     <div class="password-input">
-                        <input
-                            type="password"
-                            id="signupPassword"
-                            name="password"
-                            autocomplete="new-password"
-                            required
-                        >
+                        <input type="password" id="signupPassword"
+                            name="password" autocomplete="new-password" required>
 
-                        <button type="button" class="password-toggle" data-target="signupPassword">Show</button>
+                        <button type="button" class="password-toggle"
+                            data-target="signupPassword">Show</button>
                     </div>
 
                     <div class="password-rules">
@@ -170,15 +140,11 @@
                     <label for="confirmPassword">Repeat the password</label>
 
                     <div class="password-input">
-                        <input
-                            type="password"
-                            id="confirmPassword"
-                            name="confirmPassword"
-                            autocomplete="new-password"
-                            required
-                        >
+                        <input type="password" id="confirmPassword"
+                            name="confirmPassword" autocomplete="new-password" required>
 
-                        <button type="button" class="password-toggle" data-target="confirmPassword">Show</button>
+                        <button type="button" class="password-toggle"
+                            data-target="confirmPassword">Show</button>
                     </div>
 
                     <small id="passwordMatch" class="password-match"></small>
@@ -206,6 +172,68 @@
             </form>
         </section>
     </main>
+
+    <!-- OTP VERIFICATION POPUP -->
+    <div class="otp-modal" id="otpModal" hidden
+        aria-hidden="true">
+
+        <div class="otp-modal-overlay"></div>
+
+        <div class="otp-modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="otpTitle">
+
+            <div class="otp-icon">✉</div>
+
+            <h2 id="otpTitle">Verify your email</h2>
+
+            <p>
+                We've sent a six-digit verification code to your university email address.
+            </p>
+
+            <p class="otp-email" id="otpEmailDisplay"></p>
+
+            <form id="otpForm">
+
+                <div class="otp-field">
+                    <label for="otpCode">Enter verification code</label>
+
+                    <input
+                        type="text"
+                        id="otpCode"
+                        name="otp"
+                        placeholder="000000"
+                        inputmode="numeric"
+                        autocomplete="one-time-code"
+                        maxlength="6"
+                        pattern="[0-9]{6}"
+                        required
+                    >
+                </div>
+
+                <p class="form-feedback" id="otpFeedback"
+                    aria-live="polite"></p>
+
+                <button type="submit" class="auth-submit" id="verifyOtpButton">
+                    Verify email
+                </button>
+
+                <div class="otp-resend">
+                    <span>Didn't receive the code?</span>
+                    <button type="button" id="resendOtpButton">
+                        Resend OTP
+                    </button>
+                </div>
+
+            </form>
+
+            <p class="otp-expiry">
+                Your verification code expires after 10 minutes.
+            </p>
+
+        </div>
+    </div>
 
     <script src="../js/signup.js"></script>
 </body>

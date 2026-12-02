@@ -18,3 +18,21 @@ Thumbs.db
 # Dependencies
 vendor/
 node_modules/
+
+
+# Private configuration
+/backend/config/
+
+# Private student uploads
+/backend/uploads/
+
+# Environment secrets
+.env
+.env.*
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db

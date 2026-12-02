@@ -1,13 +1,13 @@
 <?php
-
 declare(strict_types=1);
 
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Student.php';
+require_once __DIR__ . '/../helpers/Email.php';
 
 class AuthController
 {
-    private Student $studentModel;
+    private Student $student;
 
     private array $universityDomains = [
         'ashesi' => 'ashesi.edu.gh',
@@ -21,20 +21,22 @@ class AuthController
     {
         global $pdo;
 
-        $this->studentModel = new Student($pdo);
+        $this->student = new Student($pdo);
     }
 
+    // Register a new student
     public function register(array $data): array
     {
-        $firstName = trim($data['first_name'] ?? '');
+        $firstName  = trim($data['first_name'] ?? '');
         $middleName = trim($data['middle_name'] ?? '');
-        $lastName = trim($data['last_name'] ?? '');
+        $lastName   = trim($data['last_name'] ?? '');
         $university = strtolower(trim($data['university'] ?? ''));
         $studyLevel = strtolower(trim($data['study_level'] ?? ''));
-        $phone = trim($data['phone'] ?? '');
-        $email = strtolower(trim($data['email'] ?? ''));
-        $password = $data['password'] ?? '';
+        $phone      = trim($data['phone'] ?? '');
+        $email      = strtolower(trim($data['email'] ?? ''));
+        $password   = $data['password'] ?? '';
 
+        // Check required fields
         if (
             $firstName === '' ||
             $lastName === '' ||
@@ -42,49 +44,89 @@ class AuthController
             $email === '' ||
             $password === ''
         ) {
-            return ['success' => false, 'message' => 'Please complete all required fields.'];
+            return [
+                'success' => false,
+                'message' => 'Please complete all required fields.'
+            ];
         }
 
+        // Validate email format
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return ['success' => false, 'message' => 'Please enter a valid email address.'];
+            return [
+                'success' => false,
+                'message' => 'Please enter a valid email address.'
+            ];
         }
 
+        // Check university
         if (!isset($this->universityDomains[$university])) {
-            return ['success' => false, 'message' => 'Please select a valid university.'];
+            return [
+                'success' => false,
+                'message' => 'Please select a valid university.'
+            ];
         }
 
-        $expectedDomain = $this->universityDomains[$university];
-        $actualDomain = substr(strrchr($email, '@') ?: '', 1);
+        // Check university email domain
+        $emailDomain = substr(strrchr($email, '@'), 1);
 
-        if (strtolower($actualDomain) !== $expectedDomain) {
-            return ['success' => false, 'message' => 'Please use your official university email address.'];
+        if ($emailDomain !== $this->universityDomains[$university]) {
+            return [
+                'success' => false,
+                'message' => 'Please use your official university email address.'
+            ];
         }
 
+        // Check study level
         if (!in_array($studyLevel, ['undergraduate', 'postgraduate'], true)) {
-            return ['success' => false, 'message' => 'Please select your study level.'];
+            return [
+                'success' => false,
+                'message' => 'Please select a valid study level.'
+            ];
         }
 
-        if (strlen($password) < 8) {
-            return ['success' => false, 'message' => 'Your password must contain at least 8 characters.'];
-        }
-
-        if (!preg_match('/[A-Z]/', $password) ||
+        // Validate password strength
+        if (
+            strlen($password) < 8 ||
+            !preg_match('/[A-Z]/', $password) ||
             !preg_match('/[a-z]/', $password) ||
-            !preg_match('/[0-9]/', $password)) {
-            return ['success' => false, 'message' => 'Your password must include uppercase, lowercase and number characters.'];
+            !preg_match('/[0-9]/', $password)
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Password must contain at least 8 characters, including uppercase, lowercase and a number.'
+            ];
         }
 
-        if ($this->studentModel->findByEmail($email)) {
-            return ['success' => false, 'message' => 'An account with this email already exists.'];
+        // Check for an existing account
+        if ($this->student->findByEmail($email)) {
+            return [
+                'success' => false,
+                'message' => 'An account with this email already exists.'
+            ];
         }
-
-        $verificationToken = bin2hex(random_bytes(32));
-        $verificationTokenHash = hash('sha256', $verificationToken);
-
-        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
 
         try {
-            $this->studentModel->create([
+
+            // Generate a secure six-digit OTP
+            $otp = (string) random_int(100000, 999999);
+
+            // Hash the OTP before saving it
+            $otpHash = hash('sha256', $otp);
+
+            // OTP expires after 10 minutes
+            $otpExpiresAt = date(
+                'Y-m-d H:i:s',
+                time() + 600
+            );
+
+            // Hash the student's password
+            $passwordHash = password_hash(
+                $password,
+                PASSWORD_DEFAULT
+            );
+
+            // Prepare student information
+            $studentData = [
                 'first_name' => $firstName,
                 'middle_name' => $middleName,
                 'last_name' => $lastName,
@@ -92,25 +134,103 @@ class AuthController
                 'study_level' => $studyLevel,
                 'phone' => $phone,
                 'email' => $email,
-                'password_hash' => $passwordHash,
-                'verification_token_hash' => $verificationTokenHash,
-                'verification_expires_at' => date('Y-m-d H:i:s', time() + 3600)
-            ]);
+                'password_hash' => $passwordHash
+            ];
 
-            // Email delivery will be connected in the next step.
-            error_log('HostelLink verification token for ' . $email . ': ' . $verificationToken);
+            // Save the student account and OTP hash
+            $studentId = $this->student->create(
+                $studentData,
+                $otpHash,
+                $otpExpiresAt
+            );
+
+            // Prepare the verification email
+            $subject = 'Verify Your HostelLink Account';
+
+            $safeName = htmlspecialchars(
+                $firstName,
+                ENT_QUOTES,
+                'UTF-8'
+            );
+
+            $message = '
+                <div style="font-family: Arial, sans-serif; padding: 20px;">
+                    <h2>Welcome to HostelLink!</h2>
+
+                    <p>Hello ' . $safeName . ',</p>
+
+                    <p>
+                        Thank you for registering with HostelLink.
+                        Please use the verification code below
+                        to verify your university email address.
+                    </p>
+
+                    <h1 style="
+                        letter-spacing: 8px;
+                        color: #2563eb;
+                    ">' . $otp . '</h1>
+
+                    <p>
+                        This code expires in 10 minutes.
+                    </p>
+
+                    <p>
+                        If you did not create this account,
+                        you can ignore this email.
+                    </p>
+
+                    <p>Thank you,<br>HostelLink Team</p>
+                </div>
+            ';
+
+            // Send the OTP to the student's email
+            $emailSent = sendEmail(
+                $email,
+                $firstName . ' ' . $lastName,
+                $subject,
+                $message
+            );
+
+            if (!$emailSent) {
+                error_log(
+                    'HostelLink: OTP email delivery failed for student ID '
+                    . $studentId
+                );
+
+                return [
+                    'success' => false,
+                    'message' => 'Your account was created, but we could not send the verification email. Please do not register again. Email delivery needs to be resolved.'
+                ];
+            }
 
             return [
                 'success' => true,
-                'message' => 'Your account has been created. Email verification setup is the next step.'
+                'message' => 'Your account has been created! A six-digit verification code has been sent to your university email.',
+                'student_id' => $studentId
             ];
 
         } catch (PDOException $e) {
-            error_log('HostelLink registration error: ' . $e->getMessage());
+
+            error_log(
+                'HostelLink Registration Database Error: '
+                . $e->getMessage()
+            );
 
             return [
                 'success' => false,
-                'message' => 'Registration could not be completed. Please try again.'
+                'message' => 'We could not create your account. Please try again.'
+            ];
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'HostelLink Registration Error: '
+                . $e->getMessage()
+            );
+
+            return [
+                'success' => false,
+                'message' => 'Something went wrong during registration. Please try again.'
             ];
         }
     }
