@@ -35,6 +35,7 @@ if (!is_array($data)) {
     exit;
 }
 
+// Get the requested authentication action
 $action = $data['action'] ?? '';
 
 if (!is_string($action)) {
@@ -69,9 +70,11 @@ try {
 
         // STUDENT OTP VERIFICATION
         case 'verify_otp':
+
             $email = $data['email'] ?? '';
             $otp = $data['otp'] ?? '';
 
+            // Validate submitted values
             if (!is_string($email) || !is_string($otp)) {
                 http_response_code(422);
 
@@ -86,7 +89,7 @@ try {
             $email = strtolower(trim($email));
             $otp = trim($otp);
 
-
+            // Validate email format
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 http_response_code(422);
 
@@ -98,6 +101,7 @@ try {
                 break;
             }
 
+            // Validate six-digit OTP
             if (!preg_match('/^[0-9]{6}$/', $otp)) {
                 http_response_code(422);
 
@@ -137,6 +141,40 @@ try {
             break;
 
 
+        // RESEND STUDENT OTP
+        case 'resend_otp':
+
+            $email = $data['email'] ?? '';
+
+            // Validate the submitted email
+            if (
+                !is_string($email) ||
+                !filter_var(trim($email), FILTER_VALIDATE_EMAIL)
+            ) {
+                http_response_code(422);
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Please provide a valid email address.'
+                ]);
+
+                break;
+            }
+
+            $authController = new AuthController();
+
+            $result = $authController->resendOtp([
+                'email' => $email
+            ]);
+
+            http_response_code(
+                $result['success'] ? 200 : 422
+            );
+
+            echo json_encode($result);
+            break;
+
+
         // STUDENT LOGIN
         case 'login':
 
@@ -146,16 +184,15 @@ try {
 
             if ($result['success']) {
 
-                
                 // Start a secure student session
                 startSecureSession();
 
                 // Generate a new session ID after login
                 session_regenerate_id(true);
 
-                
                 // Store the authenticated student's ID
                 $_SESSION['student_id'] = $result['student_id'];
+
                 // Record the student's last activity time
                 $_SESSION['last_activity'] = time();
 
@@ -173,7 +210,6 @@ try {
             } else {
 
                 http_response_code(422);
-
             }
 
             echo json_encode($result);
@@ -195,11 +231,13 @@ try {
 
 } catch (Throwable $e) {
 
+    // Log technical details privately
     error_log(
         'HostelLink Authentication Route Error: '
         . $e->getMessage()
     );
 
+    // Return a safe message to the frontend
     http_response_code(500);
 
     echo json_encode([

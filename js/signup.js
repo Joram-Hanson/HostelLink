@@ -1,8 +1,9 @@
-
 // HOSTELLINK STUDENT REGISTRATION
-// Registration and OTP email verification.
+// Registration, OTP email verification and OTP resend.
 
 document.addEventListener("DOMContentLoaded", function () {
+
+    // MAIN REGISTRATION ELEMENTS
 
     const signupForm = document.getElementById("signupForm");
     const passwordInput = document.getElementById("signupPassword");
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const submitButton = document.getElementById("signupSubmit");
 
     // OTP ELEMENTS
+
     const otpModal = document.getElementById("otpModal");
     const otpForm = document.getElementById("otpForm");
     const otpInput = document.getElementById("otpCode");
@@ -24,6 +26,33 @@ document.addEventListener("DOMContentLoaded", function () {
     const API_URL = "../backend/routes/auth.php";
 
     let registeredEmail = "";
+    let otpVerified = false;
+    let resendCountdownInterval = null;
+
+    // CHECK REQUIRED HTML ELEMENTS
+
+    if (
+        !signupForm ||
+        !passwordInput ||
+        !confirmPassword ||
+        !passwordMatch ||
+        !feedback ||
+        !submitButton ||
+        !otpModal ||
+        !otpForm ||
+        !otpInput ||
+        !otpEmailDisplay ||
+        !otpFeedback ||
+        !verifyOtpButton ||
+        !resendOtpButton
+    ) {
+
+        console.error(
+            "HostelLink signup error: One or more required HTML elements are missing."
+        );
+
+        return;
+    }
 
     // SHOW / HIDE PASSWORD
 
@@ -52,10 +81,12 @@ document.addEventListener("DOMContentLoaded", function () {
     function checkPasswordRules(password) {
 
         const rules = {
+
             length: password.length >= 8,
             uppercase: /[A-Z]/.test(password),
             lowercase: /[a-z]/.test(password),
             number: /[0-9]/.test(password)
+
         };
 
         Object.keys(rules).forEach(function (rule) {
@@ -77,18 +108,22 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         return Object.values(rules).every(Boolean);
+
     }
 
     function getRuleText(rule) {
 
         const messages = {
+
             length: "At least 8 characters",
             uppercase: "An uppercase letter",
             lowercase: "A lowercase letter",
             number: "A number"
+
         };
 
         return messages[rule];
+
     }
 
     // CHECK PASSWORD WHILE TYPING
@@ -105,26 +140,33 @@ document.addEventListener("DOMContentLoaded", function () {
     function checkPasswordMatch() {
 
         if (!confirmPassword.value) {
+
             passwordMatch.textContent = "";
             passwordMatch.className = "password-match";
+
             return false;
+
         }
 
         if (passwordInput.value === confirmPassword.value) {
+
             passwordMatch.textContent = "Passwords match.";
             passwordMatch.className = "password-match match";
+
             return true;
+
         }
 
         passwordMatch.textContent = "Passwords do not match.";
         passwordMatch.className = "password-match no-match";
 
         return false;
+
     }
 
     confirmPassword.addEventListener("input", checkPasswordMatch);
 
-    // FEEDBACK MESSAGE
+    // FEEDBACK MESSAGES
 
     function showFeedback(message, type) {
 
@@ -140,11 +182,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+    // OTP RESEND COUNTDOWN
+
+    function startResendCountdown(seconds = 60) {
+
+        if (resendCountdownInterval) {
+            clearInterval(resendCountdownInterval);
+        }
+
+        let remaining = seconds;
+
+        resendOtpButton.disabled = true;
+        resendOtpButton.textContent = `Resend code in ${remaining}s`;
+
+        resendCountdownInterval = setInterval(function () {
+
+            remaining--;
+
+            if (remaining <= 0) {
+
+                clearInterval(resendCountdownInterval);
+                resendCountdownInterval = null;
+
+                if (!otpVerified) {
+                    resendOtpButton.disabled = false;
+                    resendOtpButton.textContent = "Resend code";
+                }
+
+                return;
+            }
+
+            resendOtpButton.textContent = `Resend code in ${remaining}s`;
+
+        }, 1000);
+
+    }
+
     // OPEN OTP POPUP
 
     function openOtpPopup(email) {
 
         registeredEmail = email;
+        otpVerified = false;
 
         otpEmailDisplay.textContent = email;
 
@@ -152,11 +231,17 @@ document.addEventListener("DOMContentLoaded", function () {
         otpFeedback.className = "form-feedback";
 
         otpInput.value = "";
+        otpInput.disabled = false;
+
+        verifyOtpButton.disabled = false;
+        verifyOtpButton.textContent = "Verify email";
 
         otpModal.hidden = false;
         otpModal.setAttribute("aria-hidden", "false");
 
         document.body.style.overflow = "hidden";
+
+        startResendCountdown(60);
 
         otpInput.focus();
 
@@ -185,7 +270,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         event.preventDefault();
 
+        if (submitButton.disabled) {
+            return;
+        }
+
         feedback.className = "form-feedback";
+
+        // CHECK PASSWORD REQUIREMENTS
 
         const passwordIsValid = checkPasswordRules(passwordInput.value);
         const passwordsMatch = checkPasswordMatch();
@@ -199,7 +290,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             passwordInput.focus();
             return;
+
         }
+
+        // CHECK PASSWORD MATCH
 
         if (!passwordsMatch) {
 
@@ -210,9 +304,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
             confirmPassword.focus();
             return;
+
         }
 
-        if (!document.getElementById("terms").checked) {
+        // CHECK TERMS AGREEMENT
+
+        const termsCheckbox = document.getElementById("terms");
+
+        if (!termsCheckbox || !termsCheckbox.checked) {
 
             showFeedback(
                 "Please agree to the Terms of Use before continuing.",
@@ -220,9 +319,13 @@ document.addEventListener("DOMContentLoaded", function () {
             );
 
             return;
+
         }
 
+        // COLLECT REGISTRATION DATA
+
         const formData = {
+
             action: "register",
 
             first_name: document.getElementById("firstName").value.trim(),
@@ -240,7 +343,10 @@ document.addEventListener("DOMContentLoaded", function () {
             email: document.getElementById("signupEmail").value.trim(),
 
             password: passwordInput.value
+
         };
+
+        // DISABLE SUBMIT BUTTON
 
         submitButton.disabled = true;
         submitButton.textContent = "Creating account...";
@@ -261,6 +367,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const result = await response.json();
 
+            // HANDLE REGISTRATION FAILURE
+
             if (!response.ok || !result.success) {
 
                 showFeedback(
@@ -269,9 +377,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 return;
+
             }
 
-            // REGISTRATION SUCCEEDED: OPEN OTP POPUP
+            // REGISTRATION SUCCESSFUL
 
             showFeedback(
                 "Your account has been created. Please verify your email.",
@@ -282,7 +391,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } catch (error) {
 
-            console.error("HostelLink registration error:", error);
+            console.error(
+                "HostelLink registration error:",
+                error
+            );
 
             showFeedback(
                 "Unable to connect to the server. Please make sure XAMPP Apache and MySQL are running.",
@@ -304,7 +416,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
         event.preventDefault();
 
+        if (verifyOtpButton.disabled || otpVerified) {
+            return;
+        }
+
         const otp = otpInput.value.trim();
+
+        // CHECK OTP FORMAT
 
         if (!/^[0-9]{6}$/.test(otp)) {
 
@@ -313,8 +431,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 "error"
             );
 
+            otpInput.focus();
             return;
+
         }
+
+        // DISABLE VERIFICATION BUTTON
 
         verifyOtpButton.disabled = true;
         verifyOtpButton.textContent = "Verifying...";
@@ -330,14 +452,18 @@ document.addEventListener("DOMContentLoaded", function () {
                 },
 
                 body: JSON.stringify({
+
                     action: "verify_otp",
                     email: registeredEmail,
                     otp: otp
+
                 })
 
             });
 
             const result = await response.json();
+
+            // HANDLE VERIFICATION FAILURE
 
             if (!response.ok || !result.success) {
 
@@ -347,25 +473,37 @@ document.addEventListener("DOMContentLoaded", function () {
                 );
 
                 return;
+
             }
+
+            // OTP VERIFICATION SUCCESSFUL
+
+            otpVerified = true;
+
+            if (resendCountdownInterval) {
+                clearInterval(resendCountdownInterval);
+                resendCountdownInterval = null;
+            }
+
+            resendOtpButton.disabled = true;
+            resendOtpButton.textContent = "Email verified";
 
             showOtpFeedback(
                 "Your email has been successfully verified! You can now log in.",
                 "success"
             );
 
+            otpInput.disabled = true;
+
             verifyOtpButton.textContent = "Go to login";
             verifyOtpButton.disabled = false;
 
-            verifyOtpButton.onclick = function () {
-                window.location.href = "login.html";
-            };
-
-            otpInput.disabled = true;
-
         } catch (error) {
 
-            console.error("HostelLink OTP verification error:", error);
+            console.error(
+                "HostelLink OTP verification error:",
+                error
+            );
 
             showOtpFeedback(
                 "Unable to connect to the server. Please try again.",
@@ -374,24 +512,107 @@ document.addEventListener("DOMContentLoaded", function () {
 
         } finally {
 
-            if (verifyOtpButton.textContent !== "Go to login") {
+            if (!otpVerified) {
+
                 verifyOtpButton.disabled = false;
                 verifyOtpButton.textContent = "Verify email";
+
             }
 
         }
 
     });
 
+    // GO TO LOGIN AFTER SUCCESSFUL VERIFICATION
+
+    verifyOtpButton.addEventListener("click", function () {
+
+        if (otpVerified) {
+            window.location.href = "login.html";
+        }
+
+    });
+
     // RESEND OTP
-    // We will connect this button to the PHP resend endpoint next.
 
-    resendOtpButton.addEventListener("click", function () {
+    resendOtpButton.addEventListener("click", async function () {
 
-        showOtpFeedback(
-            "The resend feature will be connected in the next step.",
-            "error"
-        );
+        if (otpVerified || resendOtpButton.disabled) {
+            return;
+        }
+
+        resendOtpButton.disabled = true;
+        resendOtpButton.textContent = "Sending...";
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    action: "resend_otp",
+                    email: registeredEmail
+
+                })
+
+            });
+
+            const result = await response.json();
+
+            // HANDLE RESEND FAILURE
+
+            if (!response.ok || !result.success) {
+
+                showOtpFeedback(
+                    result.message || "Unable to resend your verification code.",
+                    "error"
+                );
+
+                if (/wait|60 seconds|cooldown/i.test(result.message || "")) {
+
+                    startResendCountdown(60);
+
+                } else {
+
+                    resendOtpButton.disabled = false;
+                    resendOtpButton.textContent = "Resend code";
+
+                }
+
+                return;
+            }
+
+            // RESEND SUCCESSFUL
+
+            showOtpFeedback(
+                result.message || "A new verification code has been sent to your email.",
+                "success"
+            );
+
+            startResendCountdown(60);
+
+        } catch (error) {
+
+            console.error(
+                "HostelLink resend OTP error:",
+                error
+            );
+
+            showOtpFeedback(
+                "Unable to connect to the server. Please try again.",
+                "error"
+            );
+
+            resendOtpButton.disabled = false;
+            resendOtpButton.textContent = "Resend code";
+
+        }
 
     });
 
@@ -399,7 +620,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     otpInput.addEventListener("input", function () {
 
-        otpInput.value = otpInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+        otpInput.value = otpInput.value
+            .replace(/[^0-9]/g, "")
+            .slice(0, 6);
 
     });
 

@@ -34,6 +34,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function showFeedback(message, type) {
 
+        if (!feedback) return;
+
         feedback.textContent = message;
         feedback.className = "form-feedback show " + type;
 
@@ -66,13 +68,47 @@ document.addEventListener("DOMContentLoaded", function () {
 
             event.preventDefault();
 
-            feedback.className = "form-feedback";
+            const submitButton = loginForm.querySelector(
+                'button[type="submit"]'
+            );
 
-            // Get the correct HTML input IDs
-            const email = document.getElementById("loginEmail").value.trim();
-            const password = document.getElementById("loginPassword").value;
+            if (submitButton) {
+                submitButton.disabled = true;
+            }
+
+            if (feedback) {
+                feedback.className = "form-feedback";
+            }
+
+            // GET LOGIN DETAILS
+
+            const emailInput = document.getElementById("loginEmail");
+            const passwordInput = document.getElementById("loginPassword");
+
+            if (!emailInput || !passwordInput) {
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
+
+                showFeedback(
+                    "Login form fields could not be found.",
+                    "error"
+                );
+
+                return;
+            }
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            // CHECK EMPTY FIELDS
 
             if (!email || !password) {
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
 
                 showFeedback(
                     "Please enter your email and password.",
@@ -106,7 +142,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 if (result.success) {
 
                     // CHECK THAT THE CSRF TOKEN WAS RECEIVED
+
                     if (!result.csrf_token) {
+
+                        if (submitButton) {
+                            submitButton.disabled = false;
+                        }
 
                         showFeedback(
                             "Login succeeded, but security verification failed. Please try again.",
@@ -116,7 +157,8 @@ document.addEventListener("DOMContentLoaded", function () {
                         return;
                     }
 
-                    // STORE THE CSRF TOKEN IN THE BROWSER SESSION
+                    // STORE CSRF TOKEN
+
                     sessionStorage.setItem(
                         "csrf_token",
                         result.csrf_token
@@ -135,6 +177,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 } else {
 
+                    // RE-ENABLE BUTTON AFTER FAILED LOGIN
+
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                    }
+
                     showFeedback(
                         result.message || "Login failed. Please try again.",
                         "error"
@@ -143,6 +191,12 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
 
             } catch (error) {
+
+                // RE-ENABLE BUTTON AFTER AN ERROR
+
+                if (submitButton) {
+                    submitButton.disabled = false;
+                }
 
                 showFeedback(
                     "Unable to connect to the server. Please try again.",
