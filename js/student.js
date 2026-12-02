@@ -4,6 +4,13 @@
 
 
 document.addEventListener("DOMContentLoaded", function () {
+        // GET THE STORED CSRF TOKEN
+
+    function getCsrfToken() {
+
+        return sessionStorage.getItem("csrf_token");
+
+    }
 
     const navigationLinks = document.querySelectorAll(".nav-link");
     const dashboardSections = document.querySelectorAll(".dashboard-section");
@@ -17,7 +24,7 @@ document.addEventListener("DOMContentLoaded", function () {
     if (logoutForm && logoutCsrfToken) {
 
         // Retrieve the CSRF token stored during login
-        const csrfToken = sessionStorage.getItem("csrf_token");
+        const csrfToken = getCsrfToken();
 
         if (csrfToken) {
 
