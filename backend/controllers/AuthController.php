@@ -49,6 +49,15 @@ class AuthController
                 'message' => 'Please complete all required fields.'
             ];
         }
+        // Validate Ghanaian phone number
+        $normalizedPhone = preg_replace('/[\s()-]/', '', $phone);
+
+        if (!preg_match('/^(0\d{9}|\+?233\d{9})$/', $normalizedPhone)) {
+            return [
+                'success' => false,
+                'message' => 'Please enter a valid Ghanaian phone number.'
+            ];
+        }
 
         // Validate email format
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
@@ -86,7 +95,7 @@ class AuthController
 
         // Validate password strength
         if (
-            strlen($password) < 8 ||
+            preg_match_all('/./us', $password) < 8 ||
             !preg_match('/[A-Z]/', $password) ||
             !preg_match('/[a-z]/', $password) ||
             !preg_match('/[0-9]/', $password)
@@ -279,8 +288,16 @@ class AuthController
             ];
         }
 
+        
         // Check email verification
         if ($student['email_verified_at'] === null) {
+
+            // Record the unsuccessful login attempt
+            $this->student->recordFailedLoginAttempt(
+                $email,
+                $ipAddress
+            );
+
             return [
                 'success' => false,
                 'message' => 'Please verify your email address before logging in.'

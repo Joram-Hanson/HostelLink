@@ -1,20 +1,21 @@
 <?php
 declare(strict_types=1);
 
-// Start the student's session
-session_start();
-
 // Only allow POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method not allowed.');
 }
 
-// Load the CSRF verification helper
+// Load session and security helpers
+require_once __DIR__ . '/../middleware/Session.php';
 require_once __DIR__ . '/../helpers/Csrf.php';
 
-// Check whether the student is logged in
-if (!isset($_SESSION['student_id'])) {
+// Start a secure student session
+startSecureSession();
+
+// Check whether the student is logged in and their session is valid
+if (!isStudentSessionValid()) {
     header('Location: ../../pages/login.html');
     exit;
 }
@@ -43,7 +44,6 @@ if (ini_get('session.use_cookies')) {
         $params['secure'],
         $params['httponly']
     );
-
 }
 
 // Destroy the session

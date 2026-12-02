@@ -5,6 +5,7 @@ header('Content-Type: application/json; charset=utf-8');
 
 require_once __DIR__ . '/../controllers/AuthController.php';
 require_once __DIR__ . '/../models/Student.php';
+require_once __DIR__ . '/../middleware/Session.php';
 
 // Only accept POST requests
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -34,8 +35,18 @@ if (!is_array($data)) {
     exit;
 }
 
-// Read the requested action
 $action = $data['action'] ?? '';
+
+if (!is_string($action)) {
+    http_response_code(400);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid authentication action.'
+    ]);
+
+    exit;
+}
 
 try {
 
@@ -58,12 +69,23 @@ try {
 
         // STUDENT OTP VERIFICATION
         case 'verify_otp':
+            $email = $data['email'] ?? '';
+            $otp = $data['otp'] ?? '';
 
-            $email = strtolower(
-                trim($data['email'] ?? '')
-            );
+            if (!is_string($email) || !is_string($otp)) {
+                http_response_code(422);
 
-            $otp = trim($data['otp'] ?? '');
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Invalid verification details.'
+                ]);
+
+                break;
+            }
+
+            $email = strtolower(trim($email));
+            $otp = trim($otp);
+
 
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 http_response_code(422);
@@ -124,23 +146,18 @@ try {
 
             if ($result['success']) {
 
-                // Configure a secure session cookie
-                session_set_cookie_params([
-                    'httponly' => true,
-                    'secure' => !empty($_SERVER['HTTPS'])
-                        && $_SERVER['HTTPS'] !== 'off',
-                    'samesite' => 'Lax'
-                ]);
-
-                // Start the student session
-                session_start();
+                
+                // Start a secure student session
+                startSecureSession();
 
                 // Generate a new session ID after login
                 session_regenerate_id(true);
 
-                // Store the authenticated student's ID
+                
                 // Store the authenticated student's ID
                 $_SESSION['student_id'] = $result['student_id'];
+                // Record the student's last activity time
+                $_SESSION['last_activity'] = time();
 
                 // Generate a secure CSRF token
                 $csrfToken = bin2hex(random_bytes(32));

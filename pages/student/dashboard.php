@@ -1,14 +1,19 @@
 <?php
 declare(strict_types=1);
 
-// Start the student's session
-session_start();
 
-// Check whether the student is logged in
-if (!isset($_SESSION['student_id'])) {
+// Load the session management middleware
+require_once __DIR__ . '/../../backend/middleware/Session.php';
+
+// Start a secure student session
+startSecureSession();
+
+// Check whether the student is logged in and their session is still valid
+if (!isStudentSessionValid()) {
     header('Location: ../login.html');
     exit;
 }
+
 ?>
 
 <!DOCTYPE html>
@@ -70,7 +75,7 @@ if (!isset($_SESSION['student_id'])) {
                     <span>←</span>
                     Back to Website
                 </a>
-                
+
 
                 <form action="../../backend/routes/logout.php" method="POST" id="logoutForm">
 

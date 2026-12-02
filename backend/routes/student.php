@@ -3,21 +3,25 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Start the existing student session
-session_start();
+// Load the session management middleware
+require_once __DIR__ . '/../middleware/Session.php';
 
-// Check whether the student is logged in
-if (!isset($_SESSION['student_id'])) {
+// Start a secure student session
+startSecureSession();
+
+// Check whether the student is logged in and their session is valid
+if (!isStudentSessionValid()) {
     http_response_code(401);
 
     echo json_encode([
         'success' => false,
-        'message' => 'Please log in to access your profile.'
+        'message' => 'Your session has expired or you are not logged in. Please log in again.'
     ]);
 
     exit;
 }
 
+// Load database connection and Student model
 require_once __DIR__ . '/../config/db.php';
 require_once __DIR__ . '/../models/Student.php';
 
@@ -52,6 +56,7 @@ try {
 
 } catch (Throwable $e) {
 
+    // Record the actual error in the server log
     error_log(
         'HostelLink Student Route Error: '
         . $e->getMessage()
