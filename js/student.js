@@ -1,56 +1,86 @@
-
-
-// HOSTELLINK STUDENT DASHBOARD
-
-
 document.addEventListener("DOMContentLoaded", function () {
-        // GET THE STORED CSRF TOKEN
-
+    // Get the student's CSRF token
     function getCsrfToken() {
-
         return sessionStorage.getItem("csrf_token");
-
     }
 
     const navigationLinks = document.querySelectorAll(".nav-link");
     const dashboardSections = document.querySelectorAll(".dashboard-section");
     const actionButtons = document.querySelectorAll("[data-go]");
 
-    // CONNECT CSRF TOKEN TO LOGOUT FORM
-
     const logoutForm = document.getElementById("logoutForm");
     const logoutCsrfToken = document.getElementById("logoutCsrfToken");
 
+    // Add the CSRF token to the logout form
     if (logoutForm && logoutCsrfToken) {
 
-        // Retrieve the CSRF token stored during login
         const csrfToken = getCsrfToken();
 
         if (csrfToken) {
-
-            // Place the token inside the hidden form input
             logoutCsrfToken.value = csrfToken;
-
         } else {
-
-            // Prevent logout if the security token is missing
             logoutForm.addEventListener("submit", function (event) {
-
                 event.preventDefault();
-
                 alert("Your security token is missing. Please log in again.");
-
             });
-
         }
-
     }
 
+    // Display success and error messages
+    function showMessage(element, message, success = false) {
 
+        if (!element) return;
 
-    // LOAD LOGGED-IN STUDENT PROFILE
+        element.textContent = message;
+        element.classList.remove("success-message", "error-message");
+
+        if (message) {
+            element.classList.add(
+                success ? "success-message" : "error-message"
+            );
+        }
+    }
+
+    // Send a secure request to the student route
+    async function sendStudentRequest(data) {
+
+        const token = getCsrfToken();
+
+        if (!token) {
+            throw new Error("Your security token is missing. Please log in again.");
+        }
+
+        const response = await fetch("../../backend/routes/student.php", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-TOKEN": token
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (response.status === 401) {
+            sessionStorage.removeItem("csrf_token");
+            window.location.href = "../login.html";
+            throw new Error("Your session has expired.");
+        }
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "The request could not be completed.");
+        }
+
+        return result;
+    }
+
+    // Load and display the student's profile
+    let currentStudent = null;
 
     async function loadStudentProfile() {
+
+        const profileMessage = document.getElementById("profileMessage");
 
         try {
 
@@ -58,117 +88,108 @@ document.addEventListener("DOMContentLoaded", function () {
                 "../../backend/routes/student.php",
                 {
                     method: "GET",
-                    credentials: "same-origin"
+                    credentials: "same-origin",
+                    headers: {
+                        "Accept": "application/json"
+                    }
                 }
             );
 
             const result = await response.json();
 
+            if (response.status === 401) {
+                sessionStorage.removeItem("csrf_token");
+                window.location.href = "../login.html";
+                return;
+            }
+
             if (!response.ok || !result.success) {
-
-                if (response.status === 401) {
-                    window.location.href = "../login.html";
-                    return;
-                }
-
-                throw new Error(
-                    result.message || "Unable to load student profile."
-                );
-
+                throw new Error(result.message || "Unable to load your profile.");
             }
 
-            const student = result.student;
+            currentStudent = result.student;
 
-        
-            
-            // Display student's first name
-            const welcomeName = document.getElementById("welcomeName");
+            displayStudentProfile(currentStudent);
 
-            if (welcomeName) {
-                welcomeName.textContent = student.first_name;
-            }
-
-            // Display student's full name
-            const fullName = [
-                student.first_name,
-                student.middle_name,
-                student.last_name
-            ].filter(Boolean).join(" ");
-
-            // Display full name in dashboard header
-            const headerStudentName = document.getElementById("headerStudentName");
-
-            if (headerStudentName) {
-                headerStudentName.textContent = fullName;
-            }
-
-            // Display student's initials in avatars
-            const initial = student.first_name.charAt(0).toUpperCase();
-
-            const studentAvatar = document.getElementById("studentAvatar");
-            const profileAvatar = document.getElementById("profileAvatar");
-
-            if (studentAvatar) {
-                studentAvatar.textContent = initial;
-            }
-
-            if (profileAvatar) {
-                profileAvatar.textContent = initial;
-            }
-
-            // Display full name in profile
-            const profileName = document.getElementById("profileName");
-
-            if (profileName) {
-                profileName.textContent = fullName;
-            }
-
-            // Display university
-            const universityElement = document.getElementById("studentUniversity");
-
-            if (universityElement) {
-                universityElement.textContent = student.university;
-            }
-
-            // Display email
-            const emailElement = document.getElementById("studentEmail");
-
-            if (emailElement) {
-                emailElement.textContent = student.email;
-            }
-
-            // Display phone number
-            const phoneElement = document.getElementById("studentPhone");
-
-            if (phoneElement) {
-                phoneElement.textContent = student.phone || "Not provided";
-            }
-
-            // Display study level
-            const levelElement = document.getElementById("studentStudyLevel");
-
-            if (levelElement) {
-                levelElement.textContent = student.study_level;
-            }
-            
-
-            
-
-        
-        
+            showMessage(
+                profileMessage,
+                "Your profile information is up to date.",
+                true
+            );
 
         } catch (error) {
 
             console.error("Student profile error:", error);
 
+            showMessage(
+                profileMessage,
+                error.message || "Unable to load your profile."
+            );
         }
-
     }
 
+    // Display the student's information on the dashboard
+    function displayStudentProfile(student) {
 
-    // SWITCH DASHBOARD SECTIONS
+        const fullName = [
+            student.first_name,
+            student.middle_name,
+            student.last_name
+        ].filter(Boolean).join(" ");
 
+        const firstName = student.first_name || "Student";
+        const initial = firstName.charAt(0).toUpperCase();
+
+        const welcomeName = document.getElementById("welcomeName");
+
+        if (welcomeName) {
+            welcomeName.textContent = firstName;
+        }
+
+        const headerName = document.getElementById("headerStudentName");
+
+        if (headerName) {
+            headerName.textContent = fullName;
+        }
+
+        ["studentAvatar", "profileAvatar"].forEach(function (id) {
+
+            const avatar = document.getElementById(id);
+
+            if (avatar) {
+                avatar.textContent = initial;
+            }
+        });
+
+        const profileName = document.getElementById("profileName");
+
+        if (profileName) {
+            profileName.textContent = fullName;
+        }
+
+        const fields = {
+            studentUniversity: student.university,
+            studentStudyLevel: student.study_level,
+            studentEmail: student.email,
+            studentPhone: student.phone || "Not provided"
+        };
+
+        Object.entries(fields).forEach(function ([id, value]) {
+
+            const element = document.getElementById(id);
+
+            if (element) {
+                element.textContent = value || "Not provided";
+            }
+        });
+    }
+
+    // Control dashboard navigation
     function showSection(sectionId) {
+
+        const selectedSection = document.getElementById(sectionId);
+
+        if (!selectedSection) return;
 
         dashboardSections.forEach(function (section) {
             section.classList.remove("active");
@@ -178,11 +199,7 @@ document.addEventListener("DOMContentLoaded", function () {
             link.classList.remove("active");
         });
 
-        const selectedSection = document.getElementById(sectionId);
-
-        if (selectedSection) {
-            selectedSection.classList.add("active");
-        }
+        selectedSection.classList.add("active");
 
         const selectedLink = document.querySelector(
             `.nav-link[data-section="${sectionId}"]`
@@ -196,42 +213,196 @@ document.addEventListener("DOMContentLoaded", function () {
             top: 0,
             behavior: "smooth"
         });
-
     }
-
-
-    // SIDEBAR NAVIGATION
 
     navigationLinks.forEach(function (link) {
 
         link.addEventListener("click", function () {
-
-            const sectionId = this.dataset.section;
-
-            showSection(sectionId);
-
+            showSection(this.dataset.section);
         });
 
     });
-
-
-    // QUICK ACTION BUTTONS
 
     actionButtons.forEach(function (button) {
 
         button.addEventListener("click", function () {
-
-            const sectionId = this.dataset.go;
-
-            showSection(sectionId);
-
+            showSection(this.dataset.go);
         });
 
     });
 
+    // Edit student profile
+    const editProfileButton = document.getElementById("editProfileButton");
+    const editProfileCard = document.getElementById("editProfileCard");
+    const editProfileForm = document.getElementById("editProfileForm");
+    const cancelProfileButton = document.getElementById("cancelProfileButton");
 
-    // LOAD PROFILE WHEN DASHBOARD OPENS
+    const editProfileMessage = document.getElementById("editProfileMessage");
+    const saveProfileButton = document.getElementById("saveProfileButton");
 
+    function fillProfileForm() {
+
+        if (!currentStudent) return;
+
+        document.getElementById("editFirstName").value =
+            currentStudent.first_name || "";
+
+        document.getElementById("editMiddleName").value =
+            currentStudent.middle_name || "";
+
+        document.getElementById("editLastName").value =
+            currentStudent.last_name || "";
+
+        document.getElementById("editPhone").value =
+            currentStudent.phone || "";
+    }
+
+    if (editProfileButton && editProfileCard) {
+
+        editProfileButton.addEventListener("click", function () {
+
+            if (!currentStudent) {
+                alert("Your profile information is not available yet.");
+                return;
+            }
+
+            fillProfileForm();
+
+            editProfileCard.hidden = false;
+
+            editProfileCard.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        });
+    }
+
+    if (cancelProfileButton) {
+
+        cancelProfileButton.addEventListener("click", function () {
+
+            editProfileCard.hidden = true;
+            editProfileForm.reset();
+
+            showMessage(editProfileMessage, "");
+        });
+    }
+
+    if (editProfileForm) {
+
+        editProfileForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            saveProfileButton.disabled = true;
+            saveProfileButton.textContent = "Saving...";
+
+            try {
+
+                const result = await sendStudentRequest({
+
+                    action: "update_profile",
+
+                    first_name: document.getElementById("editFirstName").value.trim(),
+
+                    middle_name: document.getElementById("editMiddleName").value.trim(),
+
+                    last_name: document.getElementById("editLastName").value.trim(),
+
+                    phone: document.getElementById("editPhone").value.trim()
+
+                });
+
+                currentStudent = result.student;
+
+                displayStudentProfile(currentStudent);
+
+                editProfileCard.hidden = true;
+
+                showMessage(
+                    document.getElementById("profileMessage"),
+                    result.message,
+                    true
+                );
+
+            } catch (error) {
+
+                showMessage(editProfileMessage, error.message);
+
+            } finally {
+
+                saveProfileButton.disabled = false;
+                saveProfileButton.textContent = "Save Changes";
+            }
+
+        });
+    }
+
+    // Change the student's account password
+    const changePasswordForm = document.getElementById("changePasswordForm");
+    const passwordMessage = document.getElementById("passwordMessage");
+    const changePasswordButton = document.getElementById("changePasswordButton");
+
+    if (changePasswordForm) {
+
+        changePasswordForm.addEventListener("submit", async function (event) {
+
+            event.preventDefault();
+
+            const currentPassword =
+                document.getElementById("currentPassword").value;
+
+            const newPassword =
+                document.getElementById("newPassword").value;
+
+            const confirmPassword =
+                document.getElementById("confirmNewPassword").value;
+
+            if (newPassword !== confirmPassword) {
+
+                showMessage(passwordMessage, "Your new passwords do not match.");
+                return;
+            }
+
+            changePasswordButton.disabled = true;
+            changePasswordButton.textContent = "Changing...";
+
+            try {
+
+                const result = await sendStudentRequest({
+
+                    action: "change_password",
+
+                    current_password: currentPassword,
+
+                    new_password: newPassword,
+
+                    confirm_password: confirmPassword
+
+                });
+
+                changePasswordForm.reset();
+
+                showMessage(
+                    passwordMessage,
+                    result.message,
+                    true
+                );
+
+            } catch (error) {
+
+                showMessage(passwordMessage, error.message);
+
+            } finally {
+
+                changePasswordButton.disabled = false;
+                changePasswordButton.textContent = "Change Password";
+            }
+
+        });
+    }
+
+    // Initialize the dashboard
     loadStudentProfile();
 
 });

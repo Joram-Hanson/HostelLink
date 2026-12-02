@@ -305,14 +305,15 @@ if (!isStudentSessionValid()) {
             </section>
 
 
-            <!-- MY PROFILE -->
+            
             <section class="dashboard-section" id="profile">
 
                 <div class="page-heading">
                     <h1>My Profile</h1>
-                    <p>View your personal and university information.</p>
+                    <p>Manage your personal and university information.</p>
                 </div>
 
+                <!-- PROFILE INFORMATION -->
                 <div class="content-card profile-card">
 
                     <div class="profile-avatar" id="profileAvatar">S</div>
@@ -322,6 +323,9 @@ if (!isStudentSessionValid()) {
                     <p class="profile-description">
                         Your registered account information.
                     </p>
+
+                    <p id="profileMessage" class="form-message" role="status"
+                    aria-live="polite"></p>
 
                     <div class="profile-details">
 
@@ -347,9 +351,98 @@ if (!isStudentSessionValid()) {
 
                     </div>
 
+                    <button type="button" class="primary-button"
+                            id="editProfileButton">
+                        Edit Profile
+                    </button>
+
+                </div>
+
+
+                <!-- EDIT PROFILE FORM -->
+                <div class="content-card account-form-card"
+                    id="editProfileCard" hidden>
+
+                    <h2>Edit Personal Information</h2>
+
+                    <p>Update your registered personal details.</p>
+
+                    <form id="editProfileForm">
+
+                        <label for="editFirstName">First Name</label>
+                        <input type="text" id="editFirstName" required maxlength="100">
+
+                        <label for="editMiddleName">Middle Name</label>
+                        <input type="text" id="editMiddleName" maxlength="100">
+
+                        <label for="editLastName">Last Name</label>
+                        <input type="text" id="editLastName" required maxlength="100">
+
+                        <label for="editPhone">Phone Number</label>
+                        <input type="tel" id="editPhone" required maxlength="20">
+
+                        <div class="form-actions">
+
+                            <button type="submit" class="primary-button"
+                                    id="saveProfileButton">
+                                Save Changes
+                            </button>
+
+                            <button type="button" class="secondary-button"
+                                    id="cancelProfileButton">
+                                Cancel
+                            </button>
+
+                        </div>
+
+                        <p id="editProfileMessage" class="form-message"
+                        role="status" aria-live="polite"></p>
+
+                    </form>
+
+                </div>
+
+
+                <!-- CHANGE PASSWORD -->
+                <div class="content-card account-form-card">
+
+                    <h2>Change Password</h2>
+
+                    <p>Keep your HostelLink account secure.</p>
+
+                    <form id="changePasswordForm">
+
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword"
+                            autocomplete="current-password" required>
+
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword"
+                            autocomplete="new-password" required>
+
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword"
+                            autocomplete="new-password" required>
+
+                        <p class="password-hint">
+                            At least 8 characters, including uppercase,
+                            lowercase and a number.
+                        </p>
+
+                        <button type="submit" class="primary-button"
+                                id="changePasswordButton">
+                            Change Password
+                        </button>
+
+                        <p id="passwordMessage" class="form-message"
+                        role="status" aria-live="polite"></p>
+
+                    </form>
+
                 </div>
 
             </section>
+
 
 
             <!-- FOOTER -->

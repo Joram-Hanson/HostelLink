@@ -3,69 +3,292 @@ declare(strict_types=1);
 
 header('Content-Type: application/json; charset=utf-8');
 
-// Load the session management middleware
 require_once __DIR__ . '/../middleware/Session.php';
+require_once __DIR__ . '/../config/db.php';
+require_once __DIR__ . '/../models/Student.php';
+require_once __DIR__ . '/../helpers/Csrf.php';
 
-// Start a secure student session
 startSecureSession();
 
-// Check whether the student is logged in and their session is valid
-if (!isStudentSessionValid()) {
-    http_response_code(401);
+function sendResponse(
+    int $status,
+    bool $success,
+    string $message,
+    array $extra = []
+): void {
+    http_response_code($status);
 
-    echo json_encode([
-        'success' => false,
-        'message' => 'Your session has expired or you are not logged in. Please log in again.'
-    ]);
+    echo json_encode(array_merge([
+        'success' => $success,
+        'message' => $message
+    ], $extra));
 
     exit;
 }
 
-// Load database connection and Student model
-require_once __DIR__ . '/../config/db.php';
-require_once __DIR__ . '/../models/Student.php';
+// Protect all student operations with a valid session
+if (!isStudentSessionValid()) {
+    sendResponse(
+        401,
+        false,
+        'Your session has expired. Please log in again.'
+    );
+}
 
 try {
 
-    // Connect to the Student model
     $studentModel = new Student($pdo);
 
-    // Retrieve the logged-in student's profile
-    $profile = $studentModel->getDashboardProfile(
-        (int) $_SESSION['student_id']
-    );
+    $studentId = (int) $_SESSION['student_id'];
 
-    if (!$profile) {
-        http_response_code(404);
+    // ================================================
+    // GET STUDENT PROFILE
+    // ================================================
 
-        echo json_encode([
-            'success' => false,
-            'message' => 'Student profile not found.'
-        ]);
+    if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
-        exit;
+        $profile = $studentModel->getDashboardProfile(
+            $studentId
+        );
+
+        if (!$profile) {
+            sendResponse(
+                404,
+                false,
+                'Student profile not found.'
+            );
+        }
+
+        sendResponse(
+            200,
+            true,
+            'Profile retrieved successfully.',
+            ['student' => $profile]
+        );
     }
 
-    // Return the student's profile
-    http_response_code(200);
+    // ================================================
+    // ONLY POST IS ALLOWED FOR UPDATES
+    // ================================================
 
-    echo json_encode([
-        'success' => true,
-        'student' => $profile
-    ]);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        sendResponse(
+            405,
+            false,
+            'Method not allowed.'
+        );
+    }
+
+    // Read the JSON request
+    $data = json_decode(
+        file_get_contents('php://input'),
+        true
+    );
+
+    if (!is_array($data)) {
+        sendResponse(
+            400,
+            false,
+            'Invalid request data.'
+        );
+    }
+
+    // Verify CSRF token
+    if (!verifyCsrfToken()) {
+        sendResponse(
+            403,
+            false,
+            'Security verification failed. Refresh and try again.'
+        );
+    }
+
+    $action = $data['action'] ?? '';
+
+    // ================================================
+    // UPDATE PROFILE
+    // ================================================
+
+    if ($action === 'update_profile') {
+
+        $firstName = trim($data['first_name'] ?? '');
+        $middleName = trim($data['middle_name'] ?? '');
+        $lastName = trim($data['last_name'] ?? '');
+        $phone = trim($data['phone'] ?? '');
+
+        if (
+            $firstName === '' ||
+            $lastName === '' ||
+            $phone === ''
+        ) {
+            sendResponse(
+                422,
+                false,
+                'First name, last name and phone number are required.'
+            );
+        }
+
+        if (
+            preg_match('/^[\p{L}\p{M}\s\'-]+$/u', $firstName) !== 1 ||
+            preg_match('/^[\p{L}\p{M}\s\'-]+$/u', $lastName) !== 1
+        ) {
+            sendResponse(
+                422,
+                false,
+                'Please enter valid names.'
+            );
+        }
+
+        if (
+            $middleName !== '' &&
+            preg_match('/^[\p{L}\p{M}\s\'-]+$/u', $middleName) !== 1
+        ) {
+            sendResponse(
+                422,
+                false,
+                'Please enter a valid middle name.'
+            );
+        }
+
+        // Accept common Ghanaian phone number formats
+        $normalizedPhone = preg_replace(
+            '/[\s\-()]/',
+            '',
+            $phone
+        );
+
+        if (
+            !is_string($normalizedPhone) ||
+            preg_match('/^(0\d{9}|\+?233\d{9})$/', $normalizedPhone) !== 1
+        ) {
+            sendResponse(
+                422,
+                false,
+                'Enter a valid Ghanaian phone number.'
+            );
+        }
+
+        $updated = $studentModel->updateProfile(
+            $studentId,
+            [
+                'first_name' => $firstName,
+                'middle_name' => $middleName,
+                'last_name' => $lastName,
+                'phone' => $normalizedPhone
+            ]
+        );
+
+        if (!$updated) {
+            sendResponse(
+                500,
+                false,
+                'Unable to update your profile.'
+            );
+        }
+
+        // Retrieve the updated profile
+        $profile = $studentModel->getDashboardProfile(
+            $studentId
+        );
+
+        sendResponse(
+            200,
+            true,
+            'Your profile has been updated successfully.',
+            ['student' => $profile]
+        );
+    }
+
+    // ================================================
+    // CHANGE PASSWORD
+    // ================================================
+
+    if ($action === 'change_password') {
+
+        $currentPassword = $data['current_password'] ?? '';
+        $newPassword = $data['new_password'] ?? '';
+        $confirmPassword = $data['confirm_password'] ?? '';
+
+        if (
+            !is_string($currentPassword) ||
+            !is_string($newPassword) ||
+            !is_string($confirmPassword) ||
+            $currentPassword === '' ||
+            $newPassword === '' ||
+            $confirmPassword === ''
+        ) {
+            sendResponse(
+                422,
+                false,
+                'Please complete all password fields.'
+            );
+        }
+
+        if (
+            preg_match_all('/./us', $newPassword) < 8 ||
+            preg_match('/[A-Z]/', $newPassword) !== 1 ||
+            preg_match('/[a-z]/', $newPassword) !== 1 ||
+            preg_match('/[0-9]/', $newPassword) !== 1
+        ) {
+            sendResponse(
+                422,
+                false,
+                'Your new password must contain at least 8 characters, including uppercase, lowercase and a number.'
+            );
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            sendResponse(
+                422,
+                false,
+                'Your new passwords do not match.'
+            );
+        }
+
+        if ($currentPassword === $newPassword) {
+            sendResponse(
+                422,
+                false,
+                'Your new password must be different from your current password.'
+            );
+        }
+
+        $changed = $studentModel->changePassword(
+            $studentId,
+            $currentPassword,
+            $newPassword
+        );
+
+        if (!$changed) {
+            sendResponse(
+                422,
+                false,
+                'Your current password is incorrect, or the password could not be changed.'
+            );
+        }
+
+        sendResponse(
+            200,
+            true,
+            'Your password has been changed successfully.'
+        );
+    }
+
+    sendResponse(
+        400,
+        false,
+        'Unknown student action.'
+    );
 
 } catch (Throwable $e) {
 
-    // Record the actual error in the server log
     error_log(
         'HostelLink Student Route Error: '
         . $e->getMessage()
     );
 
-    http_response_code(500);
-
-    echo json_encode([
-        'success' => false,
-        'message' => 'Unable to retrieve your profile.'
-    ]);
+    sendResponse(
+        500,
+        false,
+        'Something went wrong. Please try again.'
+    );
 }

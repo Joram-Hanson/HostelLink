@@ -572,4 +572,90 @@ class Student
 
         return $stmt->fetch();
     }
+
+    
+    // UPDATE STUDENT PROFILE
+    
+
+    // Update the student's personal information
+    public function updateProfile(int $studentId, array $data): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE students
+            SET first_name = :first_name,
+                middle_name = :middle_name,
+                last_name = :last_name,
+                phone = :phone
+            WHERE id = :id"
+        );
+
+        return $stmt->execute([
+            'first_name' => trim($data['first_name']),
+            'middle_name' => trim($data['middle_name']) !== ''
+                ? trim($data['middle_name'])
+                : null,
+            'last_name' => trim($data['last_name']),
+            'phone' => trim($data['phone']),
+            'id' => $studentId
+        ]);
+    }
+
+
+    
+    // CHANGE STUDENT PASSWORD
+    
+
+    public function changePassword(
+        int $studentId,
+        string $currentPassword,
+        string $newPassword
+    ): bool {
+
+        // Retrieve the student's current password hash
+        $stmt = $this->db->prepare(
+            "SELECT password_hash
+             FROM students
+             WHERE id = :id
+             LIMIT 1"
+        );
+
+        $stmt->execute(['id' => $studentId]);
+
+        $student = $stmt->fetch();
+
+        if (!$student) {
+            return false;
+        }
+
+        // Confirm the current password
+        if (!password_verify(
+            $currentPassword,
+            $student['password_hash']
+        )) {
+            return false;
+        }
+
+        // Hash the new password securely
+        $newPasswordHash = password_hash(
+            $newPassword,
+            PASSWORD_DEFAULT
+        );
+
+        // Save the new password
+        $update = $this->db->prepare(
+            "UPDATE students
+             SET password_hash = :password_hash
+             WHERE id = :id
+             AND password_hash = :old_password_hash"
+        );
+
+        $update->execute([
+            'password_hash' => $newPasswordHash,
+            'id' => $studentId,
+            'old_password_hash' => $student['password_hash']
+        ]);
+
+        return $update->rowCount() === 1;
+    }
+
 }

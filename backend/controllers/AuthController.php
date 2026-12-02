@@ -17,6 +17,8 @@ class AuthController
         'knust'  => 'knust.edu.gh'
     ];
 
+    private const OTP_RESEND_COOLDOWN = 60;
+
     public function __construct()
     {
         global $pdo;
@@ -24,7 +26,10 @@ class AuthController
         $this->student = new Student($pdo);
     }
 
-    // Register a new student
+    
+    // REGISTRATION
+    
+
     public function register(array $data): array
     {
         $firstName = is_string($data['first_name'] ?? null)
@@ -78,10 +83,9 @@ class AuthController
             ];
         }
 
-        // Store the phone number in a consistent format
         $phone = $normalizedPhone;
 
-        // Validate email format
+        // Validate email
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return [
                 'success' => false,
@@ -97,7 +101,7 @@ class AuthController
             ];
         }
 
-        // Check university email domain
+        // Validate university email domain
         $emailDomain = substr(strrchr($email, '@'), 1);
 
         if ($emailDomain !== $this->universityDomains[$university]) {
@@ -142,25 +146,22 @@ class AuthController
                 ];
             }
 
-            // Generate a secure six-digit OTP
+            // Generate registration OTP
             $otp = (string) random_int(100000, 999999);
 
-            // Hash the OTP before saving it
             $otpHash = hash('sha256', $otp);
 
-            // OTP expires after 10 minutes
             $otpExpiresAt = date(
                 'Y-m-d H:i:s',
                 time() + 600
             );
 
-            // Hash the student's password
+            // Hash password
             $passwordHash = password_hash(
                 $password,
                 PASSWORD_DEFAULT
             );
 
-            // Prepare student information
             $studentData = [
                 'first_name' => $firstName,
                 'middle_name' => $middleName,
@@ -172,14 +173,14 @@ class AuthController
                 'password_hash' => $passwordHash
             ];
 
-            // Save the student account and OTP hash
+            // Create student
             $studentId = $this->student->create(
                 $studentData,
                 $otpHash,
                 $otpExpiresAt
             );
 
-            // Send the verification email
+            // Send verification email
             $emailSent = $this->sendVerificationEmail(
                 $email,
                 $firstName,
@@ -188,14 +189,15 @@ class AuthController
             );
 
             if (!$emailSent) {
+
                 error_log(
-                    'HostelLink: OTP email delivery failed for student ID '
+                    'HostelLink: Registration OTP email failed for student ID '
                     . $studentId
                 );
 
                 return [
                     'success' => false,
-                    'message' => 'Your account was created, but we could not send the verification email. Please use the resend verification option.'
+                    'message' => 'Your account was created, but we could not send the verification email. Please wait 60 seconds and use the resend verification option.'
                 ];
             }
 
@@ -231,13 +233,15 @@ class AuthController
         }
     }
 
-    // Resend a verification OTP
+    // =====================================================
+    // REGISTRATION OTP RESEND
+    // =====================================================
+
     public function resendOtp(array $data): array
     {
         $email = is_string($data['email'] ?? null)
             ? strtolower(trim($data['email'])) : '';
 
-        // Validate email
         if (
             $email === '' ||
             !filter_var($email, FILTER_VALIDATE_EMAIL)
@@ -250,38 +254,30 @@ class AuthController
 
         try {
 
-            // Find the student account
             $student = $this->student->findByEmail($email);
 
-            // Do not disclose whether an account exists
             if (!$student || $student['email_verified_at'] !== null) {
                 return [
                     'success' => false,
-                    'message' => 'We could not process your request. Check your email address and make sure your account still needs verification.'
+                    'message' => 'We could not process your request. Check your email address and account verification status.'
                 ];
             }
 
-            // Check the 60-second resend cooldown
             if (!$this->student->canResendOtp((int) $student['id'])) {
                 return [
                     'success' => false,
-                    'message' => 'Please wait at least 60 seconds before requesting another verification code.'
+                    'message' => 'Please wait 60 seconds before requesting another verification code.'
                 ];
             }
 
-            // Generate a new six-digit OTP
             $otp = (string) random_int(100000, 999999);
-
-            // Hash the OTP before saving it
             $otpHash = hash('sha256', $otp);
 
-            // Give the new OTP a fresh 10-minute expiry
             $otpExpiresAt = date(
                 'Y-m-d H:i:s',
                 time() + 600
             );
 
-            // Save the new OTP and enforce the cooldown in the database
             $saved = $this->student->saveOtp(
                 (int) $student['id'],
                 $otpHash,
@@ -291,11 +287,10 @@ class AuthController
             if (!$saved) {
                 return [
                     'success' => false,
-                    'message' => 'Please wait at least 60 seconds before requesting another verification code.'
+                    'message' => 'Please wait 60 seconds before requesting another verification code.'
                 ];
             }
 
-            // Send the new verification email
             $emailSent = $this->sendVerificationEmail(
                 $email,
                 $student['first_name'],
@@ -306,7 +301,7 @@ class AuthController
             if (!$emailSent) {
 
                 error_log(
-                    'HostelLink: Resend OTP email delivery failed for student ID '
+                    'HostelLink: Resend OTP email failed for student ID '
                     . $student['id']
                 );
 
@@ -330,12 +325,15 @@ class AuthController
 
             return [
                 'success' => false,
-                'message' => 'Something went wrong while requesting a new verification code. Please try again.'
+                'message' => 'Something went wrong while requesting a new verification code.'
             ];
         }
     }
 
-    // Send a verification email for registration or OTP resend
+    
+    // REGISTRATION VERIFICATION EMAIL
+    
+
     private function sendVerificationEmail(
         string $email,
         string $firstName,
@@ -362,14 +360,11 @@ class AuthController
                     to verify your university email address.
                 </p>
 
-                <h1 style="
-                    letter-spacing: 8px;
-                    color: #2563eb;
-                ">' . $otp . '</h1>
+                <h1 style="letter-spacing: 8px; color: #2563eb;">
+                    ' . $otp . '
+                </h1>
 
-                <p>
-                    This code expires in 10 minutes.
-                </p>
+                <p>This code expires in 10 minutes.</p>
 
                 <p>
                     If you did not request this code,
@@ -388,7 +383,298 @@ class AuthController
         );
     }
 
-    // Log in an existing student
+    
+    // PASSWORD RESET: REQUEST OTP
+    
+
+    public function forgotPassword(array $data): array
+    {
+        $email = is_string($data['email'] ?? null)
+            ? strtolower(trim($data['email'])) : '';
+
+        if (
+            $email === '' ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Please enter a valid email address.'
+            ];
+        }
+
+        // Use a generic response to avoid revealing account existence.
+        $genericResponse = [
+            'success' => true,
+            'message' => 'If an eligible account exists with that email, a password-reset code will be sent. Please check your inbox.'
+        ];
+
+        try {
+
+            $student = $this->student->findByEmail($email);
+
+            // Only verified accounts can reset passwords.
+            if (
+                !$student ||
+                $student['email_verified_at'] === null
+            ) {
+                return $genericResponse;
+            }
+
+            // Enforce the resend cooldown.
+            if (!$this->student->canResendPasswordResetOtp(
+                (int) $student['id']
+            )) {
+                return [
+                    'success' => false,
+                    'message' => 'Please wait at least 60 seconds before requesting another password-reset code.'
+                ];
+            }
+
+            // Generate a secure six-digit reset OTP.
+            $otp = (string) random_int(100000, 999999);
+
+            // Store only its hash.
+            $otpHash = hash('sha256', $otp);
+
+            // Expire after 10 minutes.
+            $otpExpiresAt = date(
+                'Y-m-d H:i:s',
+                time() + 600
+            );
+
+            $saved = $this->student->savePasswordResetOtp(
+                (int) $student['id'],
+                $otpHash,
+                $otpExpiresAt
+            );
+
+            if (!$saved) {
+                return [
+                    'success' => false,
+                    'message' => 'Please wait at least 60 seconds before requesting another password-reset code.'
+                ];
+            }
+
+            // Send password-reset email.
+            $emailSent = $this->sendPasswordResetEmail(
+                $email,
+                $student['first_name'],
+                $otp
+            );
+
+            if (!$emailSent) {
+
+                error_log(
+                    'HostelLink: Password reset email failed for student ID '
+                    . $student['id']
+                );
+
+                return [
+                    'success' => false,
+                    'message' => 'We could not send your password-reset code. Please wait 60 seconds and try again.'
+                ];
+            }
+
+            return $genericResponse;
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'HostelLink Forgot Password Error: '
+                . $e->getMessage()
+            );
+
+            return [
+                'success' => false,
+                'message' => 'We could not process your password-reset request. Please try again.'
+            ];
+        }
+    }
+
+    
+    // PASSWORD RESET: VERIFY OTP AND CHANGE PASSWORD
+    
+
+    public function resetPassword(array $data): array
+    {
+        $email = is_string($data['email'] ?? null)
+            ? strtolower(trim($data['email'])) : '';
+
+        $otp = is_string($data['otp'] ?? null)
+            ? trim($data['otp']) : '';
+
+        $newPassword = is_string($data['new_password'] ?? null)
+            ? $data['new_password'] : '';
+
+        $confirmPassword = is_string($data['confirm_password'] ?? null)
+            ? $data['confirm_password'] : '';
+
+        // Validate email.
+        if (
+            $email === '' ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL)
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Please enter a valid email address.'
+            ];
+        }
+
+        // Validate OTP format.
+        if (!preg_match('/^[0-9]{6}$/', $otp)) {
+            return [
+                'success' => false,
+                'message' => 'Please enter a valid six-digit password-reset code.'
+            ];
+        }
+
+        // Validate password confirmation.
+        if (
+            $newPassword === '' ||
+            $confirmPassword === ''
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Please enter and confirm your new password.'
+            ];
+        }
+
+        if ($newPassword !== $confirmPassword) {
+            return [
+                'success' => false,
+                'message' => 'Your passwords do not match.'
+            ];
+        }
+
+        // Enforce the same password rules used during registration.
+        if (
+            preg_match_all('/./us', $newPassword) < 8 ||
+            !preg_match('/[A-Z]/', $newPassword) ||
+            !preg_match('/[a-z]/', $newPassword) ||
+            !preg_match('/[0-9]/', $newPassword)
+        ) {
+            return [
+                'success' => false,
+                'message' => 'Your password must contain at least 8 characters, including uppercase, lowercase and a number.'
+            ];
+        }
+
+        try {
+
+            // Hash the new password before saving.
+            $newPasswordHash = password_hash(
+                $newPassword,
+                PASSWORD_DEFAULT
+            );
+
+            if ($newPasswordHash === false) {
+                return [
+                    'success' => false,
+                    'message' => 'We could not process your new password. Please try again.'
+                ];
+            }
+
+            // Student model checks the OTP, expiry and attempts,
+            // then updates the password if everything is valid.
+            $updated = $this->student->resetPasswordWithOtp(
+                $email,
+                $otp,
+                $newPasswordHash
+            );
+
+            if (!$updated) {
+                return [
+                    'success' => false,
+                    'message' => 'The password-reset code is incorrect, expired or no longer valid. Please request a new code if necessary.'
+                ];
+            }
+
+            return [
+                'success' => true,
+                'message' => 'Your password has been changed successfully. You can now log in using your new password.'
+            ];
+
+        } catch (Throwable $e) {
+
+            error_log(
+                'HostelLink Reset Password Error: '
+                . $e->getMessage()
+            );
+
+            return [
+                'success' => false,
+                'message' => 'We could not reset your password. Please try again.'
+            ];
+        }
+    }
+
+    
+    // PASSWORD RESET EMAIL
+    
+
+    private function sendPasswordResetEmail(
+        string $email,
+        string $firstName,
+        string $otp
+    ): bool {
+
+        $subject = 'HostelLink Password Reset Code';
+
+        $safeName = htmlspecialchars(
+            $firstName,
+            ENT_QUOTES,
+            'UTF-8'
+        );
+
+        $message = '
+            <div style="font-family: Arial, sans-serif; padding: 20px;">
+                <h2>HostelLink Password Reset</h2>
+
+                <p>Hello ' . $safeName . ',</p>
+
+                <p>
+                    We received a request to reset your HostelLink
+                    account password.
+                </p>
+
+                <p>
+                    Use the six-digit code below to reset your password:
+                </p>
+
+                <h1 style="letter-spacing: 8px; color: #2563eb;">
+                    ' . $otp . '
+                </h1>
+
+                <p>
+                    This code expires in 10 minutes.
+                </p>
+
+                <p>
+                    You have a maximum of five attempts to enter
+                    the correct code.
+                </p>
+
+                <p>
+                    If you did not request a password reset,
+                    you can safely ignore this email.
+                </p>
+
+                <p>Thank you,<br>HostelLink Team</p>
+            </div>
+        ';
+
+        return sendEmail(
+            $email,
+            $firstName,
+            $subject,
+            $message
+        );
+    }
+
+    
+    // LOGIN
+    
+
     public function login(array $data): array
     {
         $email = is_string($data['email'] ?? null)
@@ -397,7 +683,6 @@ class AuthController
         $password = is_string($data['password'] ?? null)
             ? $data['password'] : '';
 
-        // Check required fields
         if ($email === '' || $password === '') {
             return [
                 'success' => false,
@@ -405,7 +690,6 @@ class AuthController
             ];
         }
 
-        // Validate email format
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return [
                 'success' => false,
@@ -413,10 +697,9 @@ class AuthController
             ];
         }
 
-        // Get the IP address making the login request
         $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 
-        // Check whether this email and IP combination is locked
+        // Check login lockout.
         if ($this->student->isLoginLocked($email, $ipAddress)) {
             return [
                 'success' => false,
@@ -424,10 +707,8 @@ class AuthController
             ];
         }
 
-        // Find the student account
         $student = $this->student->findByEmail($email);
 
-        // Check whether the account exists
         if (!$student) {
 
             $this->student->recordFailedLoginAttempt(
@@ -441,7 +722,7 @@ class AuthController
             ];
         }
 
-        // Check email verification
+        // Require verified email.
         if ($student['email_verified_at'] === null) {
 
             $this->student->recordFailedLoginAttempt(
@@ -455,7 +736,7 @@ class AuthController
             ];
         }
 
-        // Verify the submitted password
+        // Verify password.
         if (!password_verify($password, $student['password_hash'])) {
 
             $this->student->recordFailedLoginAttempt(
@@ -469,7 +750,7 @@ class AuthController
             ];
         }
 
-        // Clear unsuccessful attempts after successful authentication
+        // Clear failed attempts after successful login.
         $this->student->clearLoginAttempts(
             $email,
             $ipAddress
