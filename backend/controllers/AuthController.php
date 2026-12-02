@@ -234,4 +234,87 @@ class AuthController
             ];
         }
     }
+
+    
+    // Log in an existing student
+    public function login(array $data): array
+    {
+        $email = strtolower(trim($data['email'] ?? ''));
+        $password = $data['password'] ?? '';
+
+        // Check required fields
+        if ($email === '' || $password === '') {
+            return [
+                'success' => false,
+                'message' => 'Please enter your email and password.'
+            ];
+        }
+
+        // Get the IP address making the login request
+        $ipAddress = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+
+        // Check whether this email and IP combination is locked
+        if ($this->student->isLoginLocked($email, $ipAddress)) {
+            return [
+                'success' => false,
+                'message' => 'Too many unsuccessful login attempts. Please try again in 15 minutes.'
+            ];
+        }
+
+        // Find the student account
+        $student = $this->student->findByEmail($email);
+
+        // Check whether the account exists
+        if (!$student) {
+
+            // Record the unsuccessful attempt
+            $this->student->recordFailedLoginAttempt(
+                $email,
+                $ipAddress
+            );
+
+            return [
+                'success' => false,
+                'message' => 'Invalid email or password.'
+            ];
+        }
+
+        // Check email verification
+        if ($student['email_verified_at'] === null) {
+            return [
+                'success' => false,
+                'message' => 'Please verify your email address before logging in.'
+            ];
+        }
+
+        // Verify the submitted password
+        if (!password_verify($password, $student['password_hash'])) {
+
+            // Record the unsuccessful attempt
+            $this->student->recordFailedLoginAttempt(
+                $email,
+                $ipAddress
+            );
+
+            return [
+                'success' => false,
+                'message' => 'Invalid email or password.'
+            ];
+        }
+
+        // Clear unsuccessful attempts after successful authentication
+        $this->student->clearLoginAttempts(
+            $email,
+            $ipAddress
+        );
+
+        // Return successful login information
+        return [
+            'success' => true,
+            'message' => 'Login successful.',
+            'student_id' => (int) $student['id']
+        ];
+    }
+
+
 }

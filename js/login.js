@@ -1,13 +1,11 @@
-
-
 // HOSTELLINK LOGIN PAGE
-
 
 document.addEventListener("DOMContentLoaded", function () {
 
     const loginForm = document.getElementById("loginForm");
     const feedback = document.getElementById("loginFeedback");
     const forgotPassword = document.getElementById("forgotPassword");
+
 
     // SHOW / HIDE PASSWORD
 
@@ -31,6 +29,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
+
     // DISPLAY FEEDBACK
 
     function showFeedback(message, type) {
@@ -40,32 +39,122 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
+
     // FORGOT PASSWORD
 
-    forgotPassword.addEventListener("click", function (event) {
+    if (forgotPassword) {
 
-        event.preventDefault();
+        forgotPassword.addEventListener("click", function (event) {
 
-        showFeedback(
-            "Password reset will be available once we connect the backend and email verification.",
-            "error"
-        );
+            event.preventDefault();
 
-    });
+            showFeedback(
+                "Password reset is not available yet. Please check back later.",
+                "error"
+            );
+
+        });
+
+    }
+
 
     // LOGIN FORM
 
-    loginForm.addEventListener("submit", function (event) {
+    if (loginForm) {
 
-        event.preventDefault();
+        loginForm.addEventListener("submit", async function (event) {
 
-        feedback.className = "form-feedback";
+            event.preventDefault();
 
-        showFeedback(
-            "Your details have been entered. Actual login will be activated when we connect PHP and MySQL authentication.",
-            "success"
-        );
+            feedback.className = "form-feedback";
 
-    });
+            // Get the correct HTML input IDs
+            const email = document.getElementById("loginEmail").value.trim();
+            const password = document.getElementById("loginPassword").value;
+
+            if (!email || !password) {
+
+                showFeedback(
+                    "Please enter your email and password.",
+                    "error"
+                );
+
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    "../backend/routes/auth.php",
+                    {
+                        method: "POST",
+
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+
+                        body: JSON.stringify({
+                            action: "login",
+                            email: email,
+                            password: password
+                        })
+                    }
+                );
+
+                const result = await response.json();
+
+                if (result.success) {
+
+                    // CHECK THAT THE CSRF TOKEN WAS RECEIVED
+                    if (!result.csrf_token) {
+
+                        showFeedback(
+                            "Login succeeded, but security verification failed. Please try again.",
+                            "error"
+                        );
+
+                        return;
+                    }
+
+                    // STORE THE CSRF TOKEN IN THE BROWSER SESSION
+                    sessionStorage.setItem(
+                        "csrf_token",
+                        result.csrf_token
+                    );
+
+                    showFeedback(
+                        "Login successful! Redirecting to your dashboard...",
+                        "success"
+                    );
+
+                    setTimeout(function () {
+
+                        window.location.href = "student/dashboard.php";
+
+                    }, 1000);
+
+                } else {
+
+                    showFeedback(
+                        result.message || "Login failed. Please try again.",
+                        "error"
+                    );
+
+                }
+
+            } catch (error) {
+
+                showFeedback(
+                    "Unable to connect to the server. Please try again.",
+                    "error"
+                );
+
+                console.error("Login error:", error);
+
+            }
+
+        });
+
+    }
 
 });

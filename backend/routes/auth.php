@@ -65,7 +65,6 @@ try {
 
             $otp = trim($data['otp'] ?? '');
 
-            // Validate email
             if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 http_response_code(422);
 
@@ -77,7 +76,6 @@ try {
                 break;
             }
 
-            // Validate six-digit OTP
             if (!preg_match('/^[0-9]{6}$/', $otp)) {
                 http_response_code(422);
 
@@ -114,6 +112,54 @@ try {
                 ]);
             }
 
+            break;
+
+
+        // STUDENT LOGIN
+        case 'login':
+
+            $authController = new AuthController();
+
+            $result = $authController->login($data);
+
+            if ($result['success']) {
+
+                // Configure a secure session cookie
+                session_set_cookie_params([
+                    'httponly' => true,
+                    'secure' => !empty($_SERVER['HTTPS'])
+                        && $_SERVER['HTTPS'] !== 'off',
+                    'samesite' => 'Lax'
+                ]);
+
+                // Start the student session
+                session_start();
+
+                // Generate a new session ID after login
+                session_regenerate_id(true);
+
+                // Store the authenticated student's ID
+                // Store the authenticated student's ID
+                $_SESSION['student_id'] = $result['student_id'];
+
+                // Generate a secure CSRF token
+                $csrfToken = bin2hex(random_bytes(32));
+
+                // Store the token in the student's session
+                $_SESSION['csrf_token'] = $csrfToken;
+
+                // Include the token in the login response
+                $result['csrf_token'] = $csrfToken;
+
+                http_response_code(200);
+
+            } else {
+
+                http_response_code(422);
+
+            }
+
+            echo json_encode($result);
             break;
 
 

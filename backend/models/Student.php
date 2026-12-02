@@ -218,4 +218,128 @@ class Student
 
         return $stmt->rowCount() === 1;
     }
+
+    // Check whether a login combination is temporarily locked
+    public function isLoginLocked(
+        string $email,
+        string $ipAddress
+    ): bool {
+
+        $stmt = $this->db->prepare(
+            "SELECT locked_until
+             FROM login_attempts
+             WHERE email = :email
+             AND ip_address = :ip_address
+             LIMIT 1"
+        );
+
+        $stmt->execute([
+            'email' => strtolower(trim($email)),
+            'ip_address' => $ipAddress
+        ]);
+
+        $record = $stmt->fetch();
+
+        // No record means no login restriction
+        if (!$record || empty($record['locked_until'])) {
+            return false;
+        }
+
+        // Check whether the lockout period is still active
+        return strtotime($record['locked_until']) > time();
+    }
+
+
+    // Record an unsuccessful login attempt
+    public function recordFailedLoginAttempt(
+        string $email,
+        string $ipAddress
+    ): void {
+
+        $stmt = $this->db->prepare(
+            "INSERT INTO login_attempts (
+                email,
+                ip_address,
+                failed_attempts,
+                first_attempt_at,
+                locked_until
+            ) VALUES (
+                :email,
+                :ip_address,
+                1,
+                NOW(),
+                NULL
+            )
+            ON DUPLICATE KEY UPDATE
+
+                locked_until = CASE
+                    WHEN first_attempt_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                        THEN NULL
+                    WHEN failed_attempts + 1 >= 5
+                        THEN DATE_ADD(NOW(), INTERVAL 15 MINUTE)
+                    ELSE locked_until
+                END,
+
+                failed_attempts = CASE
+                    WHEN first_attempt_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                        THEN 1
+                    ELSE failed_attempts + 1
+                END,
+
+                first_attempt_at = CASE
+                    WHEN first_attempt_at < DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                        THEN NOW()
+                    ELSE first_attempt_at
+                END"
+        );
+
+        $stmt->execute([
+            'email' => strtolower(trim($email)),
+            'ip_address' => $ipAddress
+        ]);
+    }
+
+
+    // Clear failed login attempts after successful authentication
+    public function clearLoginAttempts(
+        string $email,
+        string $ipAddress
+    ): void {
+
+        $stmt = $this->db->prepare(
+            "DELETE FROM login_attempts
+             WHERE email = :email
+             AND ip_address = :ip_address"
+        );
+
+        $stmt->execute([
+            'email' => strtolower(trim($email)),
+            'ip_address' => $ipAddress
+        ]);
+    }
+
+
+    // Get basic student information for the dashboard
+    public function getDashboardProfile(int $studentId): array|false
+    {
+        $stmt = $this->db->prepare(
+            "SELECT
+                id,
+                first_name,
+                middle_name,
+                last_name,
+                university,
+                study_level,
+                phone,
+                email
+             FROM students
+             WHERE id = :id
+             LIMIT 1"
+        );
+
+        $stmt->execute(['id' => $studentId]);
+
+        return $stmt->fetch();
+    }
+
 }
