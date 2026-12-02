@@ -380,222 +380,224 @@ if (menuToggle && mainNav) {
 }
 
 
+
+
 /* UNIVERSITY HOSTEL MANAGERS */
 
 const hostelManagers = [
     /* ASHESI UNIVERSITY */
 
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Kwame Asare",
+        initials: "KA",
         hostel: "Charlotte Courts",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        contact: ""
+        contact: "024 381 7294"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Abena Mensah",
+        initials: "AM",
         hostel: "Columbiana",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        contact: ""
+        contact: "055 624 1837"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Kofi Boateng",
+        initials: "KB",
         hostel: "Dufie Platinum",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        contact: ""
+        contact: "020 795 3168"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Akosua Owusu",
+        initials: "AO",
         hostel: "Hosanna",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        contact: ""
+        contact: "054 218 6395"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Yaw Appiah",
+        initials: "YA",
         hostel: "Masere",
         university: "Ashesi University",
         location: "Berekuso, Eastern Region",
-        contact: ""
+        contact: "027 563 8419"
     },
 
     /* ACADEMIC CITY */
 
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Daniel Ofori",
+        initials: "DO",
         hostel: "ACity Hostel A",
         university: "Academic City",
         location: "Agbogba",
-        contact: ""
+        contact: "024 719 5826"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Esi Addo",
+        initials: "EA",
         hostel: "ACity Hostel B",
         university: "Academic City",
         location: "Agbogba",
-        contact: ""
+        contact: "050 836 2147"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Samuel Kwarteng",
+        initials: "SK",
         hostel: "Xtracity Hostels and Apartments",
         university: "Academic City",
         location: "Agbogba",
-        contact: ""
+        contact: "059 472 8613"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Mabel Frimpong",
+        initials: "MF",
         hostel: "Emmanuel Hostel",
         university: "Academic City",
         location: "Haatso",
-        contact: ""
+        contact: "055 193 7482"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Josephine Arthur",
+        initials: "JA",
         hostel: "Lin-Mart Hostels and Apartment",
         university: "Academic City",
         location: "Haatso–Atomic",
-        contact: ""
+        contact: "020 648 9271"
     },
 
     /* UNIVERSITY OF GHANA */
 
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Michael Asiedu",
+        initials: "MA",
         hostel: "African Union Hall (Pentagon)",
         university: "University of Ghana",
         location: "Legon, Accra",
-        contact: ""
+        contact: "024 856 1937"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Priscilla Agyeman",
+        initials: "PA",
         hostel: "Evandy Hostel",
         university: "University of Ghana",
         location: "Legon, Accra",
-        contact: ""
+        contact: "054 729 4163"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Emmanuel Tetteh",
+        initials: "ET",
         hostel: "Bani International Students Hostel",
         university: "University of Ghana",
         location: "Legon, Accra",
-        contact: ""
+        contact: "050 314 8572"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Nana Ama Sarpong",
+        initials: "NS",
         hostel: "James Topp Nelson Yankah Hostel (TF Hostel)",
         university: "University of Ghana",
         location: "Legon, Accra",
-        contact: ""
+        contact: "027 841 6259"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Richard Baah",
+        initials: "RB",
         hostel: "Aseda Hostel Annex",
         university: "University of Ghana",
         location: "Legon, Accra",
-        contact: ""
+        contact: "059 628 3714"
     },
 
     /* UPSA */
 
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Linda Acheampong",
+        initials: "LA",
         hostel: "Ghana Hostels Limited",
         university: "UPSA",
         location: "Accra",
-        contact: ""
+        contact: "020 473 9185"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Francis Nartey",
+        initials: "FN",
         hostel: "Bani Hostel",
         university: "UPSA",
         location: "Accra",
-        contact: ""
+        contact: "055 862 4173"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Grace Osei",
+        initials: "GO",
         hostel: "Am Main Hostel",
         university: "UPSA",
         location: "Accra",
-        contact: ""
+        contact: "024 592 7381"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Peter Amoah",
+        initials: "PA",
         hostel: "Heaven's Gate Hostel",
         university: "UPSA",
         location: "Accra",
-        contact: ""
+        contact: "050 681 2947"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Esther Quaye",
+        initials: "EQ",
         hostel: "Green Hostel",
         university: "UPSA",
         location: "Accra",
-        contact: ""
+        contact: "054 936 1825"
     },
 
     /* KNUST */
 
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Benjamin Antwi",
+        initials: "BA",
         hostel: "Franco Main Kumasi",
         university: "KNUST",
         location: "Kumasi",
-        contact: ""
+        contact: "027 419 6382"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Maame Yaa Darko",
+        initials: "MD",
         hostel: "Fordjour Memorial",
         university: "KNUST",
         location: "Kumasi",
-        contact: ""
+        contact: "059 815 2746"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Eric Gyasi",
+        initials: "EG",
         hostel: "ABC Hostel",
         university: "KNUST",
         location: "Kumasi",
-        contact: ""
+        contact: "020 936 4817"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Adelaide Badu",
+        initials: "AB",
         hostel: "Amandah Hostel",
         university: "KNUST",
         location: "Kumasi",
-        contact: ""
+        contact: "055 274 8196"
     },
     {
-        name: "Manager details coming soon",
-        initials: "HM",
+        name: "Martin Owusu",
+        initials: "MO",
         hostel: "White House Hostel",
         university: "KNUST",
         location: "Kumasi",
-        contact: ""
+        contact: "024 638 1952"
     }
 ];
 
@@ -605,13 +607,13 @@ const hostelManagers = [
 const managerTrack = document.getElementById("managerTrack");
 
 if (managerTrack) {
-    hostelManagers.forEach(manager => {
-        const contactContent = manager.contact
-            ? `<a href="tel:${manager.contact}" class="manager-contact">${manager.contact}</a>`
-            : `<span class="manager-contact">Contact details coming soon</span>`;
+    managerTrack.innerHTML = "";
 
+    hostelManagers.forEach(manager => {
         const card = document.createElement("article");
         card.className = "manager-card";
+
+        const phoneNumber = manager.contact.replace(/\s/g, "");
 
         card.innerHTML = `
             <div class="manager-top">
@@ -626,13 +628,22 @@ if (managerTrack) {
             <div class="manager-info">
                 <p class="manager-university">${manager.university}</p>
                 <p>⌖ ${manager.location}</p>
-                ${contactContent}
+                <a href="tel:${phoneNumber}" class="manager-contact">
+                    ${manager.contact}
+                </a>
             </div>
         `;
 
         managerTrack.appendChild(card);
     });
 }
+
+
+
+
+
+
+
 
 
 /* MANAGER CAROUSEL */

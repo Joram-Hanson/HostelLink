@@ -1,7 +1,5 @@
-
-
-// HOSTELLINK SIGNUP PAGE
-
+// HOSTELLINK STUDENT REGISTRATION
+// Connected to the PHP registration backend.
 
 document.addEventListener("DOMContentLoaded", function () {
 
@@ -11,6 +9,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const passwordMatch = document.getElementById("passwordMatch");
     const feedback = document.getElementById("signupFeedback");
     const termsLink = document.getElementById("termsLink");
+    const submitButton = document.getElementById("signupSubmit");
+
+    const API_URL = "../backend/routes/auth.php";
 
     // SHOW / HIDE PASSWORD
 
@@ -105,6 +106,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         passwordMatch.textContent = "Passwords do not match.";
         passwordMatch.className = "password-match no-match";
+
         return false;
     }
 
@@ -122,19 +124,23 @@ document.addEventListener("DOMContentLoaded", function () {
     // TERMS LINK
 
     if (termsLink) {
+
         termsLink.addEventListener("click", function (event) {
+
             event.preventDefault();
 
             showFeedback(
-                "The HostelLink Terms of Use will be added before the authentication system goes live.",
+                "The HostelLink Terms of Use will be published before registration goes live.",
                 "error"
             );
+
         });
+
     }
 
-    // SIGNUP FORM SUBMISSION
+    // REGISTRATION FORM SUBMISSION
 
-    signupForm.addEventListener("submit", function (event) {
+    signupForm.addEventListener("submit", async function (event) {
 
         event.preventDefault();
 
@@ -144,35 +150,115 @@ document.addEventListener("DOMContentLoaded", function () {
         const passwordsMatch = checkPasswordMatch();
 
         if (!passwordIsValid) {
+
             showFeedback(
                 "Please make sure your password meets all four requirements.",
                 "error"
             );
+
             passwordInput.focus();
             return;
         }
 
         if (!passwordsMatch) {
+
             showFeedback(
                 "Your passwords do not match. Please check them.",
                 "error"
             );
+
             confirmPassword.focus();
             return;
         }
 
         if (!document.getElementById("terms").checked) {
+
             showFeedback(
                 "Please agree to the Terms of Use before continuing.",
                 "error"
             );
+
             return;
         }
 
-        showFeedback(
-            "Your details have passed the frontend checks. Account creation and email verification will be connected when we build the backend.",
-            "success"
-        );
+        // GET FORM VALUES
+
+        const formData = {
+            action: "register",
+
+            first_name: document.getElementById("firstName").value.trim(),
+
+            middle_name: document.getElementById("middleName").value.trim(),
+
+            last_name: document.getElementById("lastName").value.trim(),
+
+            university: document.getElementById("university").value,
+
+            study_level: document.getElementById("studyLevel").value,
+
+            phone: document.getElementById("phone").value.trim(),
+
+            email: document.getElementById("signupEmail").value.trim(),
+
+            password: passwordInput.value
+        };
+
+        // DISABLE BUTTON WHILE REQUEST IS PROCESSING
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Creating account...";
+
+        try {
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(formData)
+
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+
+                showFeedback(
+                    result.message || "Registration failed. Please try again.",
+                    "error"
+                );
+
+                return;
+            }
+
+            showFeedback(
+                result.message,
+                "success"
+            );
+
+            signupForm.reset();
+
+            checkPasswordRules("");
+            checkPasswordMatch();
+
+        } catch (error) {
+
+            console.error("HostelLink registration error:", error);
+
+            showFeedback(
+                "Unable to connect to the server. Please make sure XAMPP Apache and MySQL are running.",
+                "error"
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Create account";
+
+        }
 
     });
 

@@ -80,8 +80,36 @@
                     >
                 </div>
 
+                <!-- UNIVERSITY SELECTION -->
+                <div class="form-field">
+                    <label for="university">University</label>
+
+                    <select id="university" name="university" required>
+                        <option value="">Select your university</option>
+                        <option value="ashesi">Ashesi University</option>
+                        <option value="acity">Academic City University</option>
+                        <option value="ug">University of Ghana</option>
+                        <option value="upsa">University of Professional Studies, Accra (UPSA)</option>
+                        <option value="knust">Kwame Nkrumah University of Science and Technology (KNUST)</option>
+                    </select>
+
+                    <small>Use the official student email address issued by your university.</small>
+                </div>
+
+                <!-- STUDY LEVEL -->
+                <div class="form-field">
+                    <label for="studyLevel">Study level</label>
+
+                    <select id="studyLevel" name="studyLevel" required>
+                        <option value="">Select your study level</option>
+                        <option value="undergraduate">Undergraduate</option>
+                        <option value="postgraduate">Postgraduate</option>
+                    </select>
+                </div>
+
                 <div class="form-field">
                     <label for="phone">Mobile number</label>
+
                     <div class="phone-input">
                         <span>+233</span>
                         <input
@@ -96,19 +124,23 @@
                             required
                         >
                     </div>
+
                     <small>Ghana numbers only. Enter your number starting with 0, like 024 123 4567.</small>
                 </div>
 
                 <div class="form-field">
-                    <label for="signupEmail">Email address</label>
+                    <label for="signupEmail">University email address</label>
+
                     <input
                         type="email"
                         id="signupEmail"
                         name="email"
                         autocomplete="email"
+                        placeholder="yourname@university.edu.gh"
                         required
                     >
-                    <small>We'll send a verification code to confirm it's yours.</small>
+
+                    <small>Your university email will be used for account verification.</small>
                 </div>
 
                 <div class="form-field">
@@ -122,6 +154,7 @@
                             autocomplete="new-password"
                             required
                         >
+
                         <button type="button" class="password-toggle" data-target="signupPassword">Show</button>
                     </div>
 
@@ -144,17 +177,25 @@
                             autocomplete="new-password"
                             required
                         >
+
                         <button type="button" class="password-toggle" data-target="confirmPassword">Show</button>
                     </div>
+
                     <small id="passwordMatch" class="password-match"></small>
                 </div>
 
                 <div class="terms-row">
                     <input type="checkbox" id="terms" name="terms" required>
-                    <label for="terms">I agree to the HostelLink <a href="#" id="termsLink">Terms of Use</a></label>
+
+                    <label for="terms">
+                        I agree to the HostelLink
+                        <a href="#" id="termsLink">Terms of Use</a>
+                    </label>
                 </div>
 
-                <button type="submit" class="auth-submit">Create account</button>
+                <button type="submit" class="auth-submit" id="signupSubmit">
+                    Create account
+                </button>
 
                 <p class="form-feedback" id="signupFeedback" aria-live="polite"></p>
 
