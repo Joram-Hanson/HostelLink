@@ -1,12 +1,8 @@
 
 /* HOSTELLINK - CHARLOTTE COURTS */
 
-/* Room prices per semester */
-const roomPrices = {
-    "1-in-1": 8300,
-    "2-in-1": 6800,
-    "3-in-1": 5900
-};
+/* Room prices per semester, loaded from the hostel API */
+const roomPrices = {};
 
 /* Room facilities */
 const roomFeatures = {
@@ -324,7 +320,7 @@ tourDate.min = localDate;
 /* TOUR REQUEST DEMONSTRATION */
 
 document.getElementById("tourForm")
-    .addEventListener("submit", function(event) {
+    .addEventListener("submit", function (event) {
 
         event.preventDefault();
 
@@ -382,4 +378,82 @@ function startBooking() {
 
 /* INITIAL PAGE SETUP */
 
-selectRoom("3-in-1");
+async function loadCharlotteCourtsRoomPrices() {
+    const roomButtons = Array.from(document.querySelectorAll(".room-option"));
+    const bookingButton = document.querySelector('button[onclick="startBooking()"]');
+
+    roomButtons.forEach(button => {
+        button.disabled = true;
+        button.querySelector("b").textContent = "Loading…";
+    });
+
+    if (bookingButton) {
+        bookingButton.disabled = true;
+    }
+
+    document.getElementById("mainPrice").textContent = "Loading room prices…";
+    document.getElementById("selectedRoomLabel").textContent = "";
+    document.getElementById("summaryRoom").textContent = "—";
+    document.getElementById("summaryPrice").textContent = "—";
+    document.getElementById("summaryTotal").textContent = "—";
+
+    try {
+        const endpoint = new URL(
+            "../../backend/api/hostels.php",
+            window.location.href
+        );
+        endpoint.searchParams.set("slug", "charlotte-courts");
+
+        const response = await fetch(endpoint);
+        if (!response.ok) {
+            throw new Error(`Hostel API returned HTTP ${response.status}`);
+        }
+
+        const { data } = await response.json();
+        const roomTypes = new Map(data.room_types.map(room => [room.name, room]));
+
+        for (const button of roomButtons) {
+            const roomName = button.dataset.room;
+            const room = roomTypes.get(roomName);
+            const priceLabel = button.querySelector("b");
+
+            if (!room) {
+                button.classList.remove("active");
+                priceLabel.textContent = "Not currently listed";
+                continue;
+            }
+
+            const price = Number(room.price_per_semester);
+            roomPrices[roomName] = price;
+            priceLabel.textContent = money(price);
+            button.disabled = false;
+        }
+
+        const initialRoom = roomButtons.find(
+            button => !button.disabled && button.dataset.room === selectedRoom
+        ) ?? roomButtons.find(button => !button.disabled);
+
+        if (!initialRoom) {
+            document.getElementById("mainPrice").textContent =
+                "No room types are currently listed.";
+            return;
+        }
+
+        selectRoom(initialRoom.dataset.room);
+
+        if (bookingButton) {
+            bookingButton.disabled = false;
+        }
+    } catch (error) {
+        console.error("Could not load Charlotte Courts room prices.", error);
+        roomButtons.forEach(button => {
+            button.disabled = true;
+            button.classList.remove("active");
+            button.querySelector("b").textContent = "Price unavailable";
+        });
+        document.getElementById("mainPrice").textContent =
+            "Room prices could not be loaded. Please reload the page.";
+    }
+}
+
+loadCharlotteCourtsRoomPrices();
