@@ -599,9 +599,10 @@ class HostelManagement
             $params[] = $hostelId;
         }
 
-        // t.* because Member 3 owns the exact date/time column names
+        // Columns from Member 3's 009_create_saved_hostels_and_tours.sql
         $stmt = $this->db->prepare(
-            "SELECT t.*, h.name AS hostel_name,
+            "SELECT t.id, t.hostel_id, t.tour_date, t.preferred_time, t.message,
+                    t.status, t.created_at, h.name AS hostel_name,
                     CONCAT(s.first_name, ' ', s.last_name) AS student_name,
                     s.email AS student_email, s.phone AS student_phone
              FROM tour_requests t

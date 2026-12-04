@@ -720,14 +720,6 @@ const Staff = (function () {
 
     // ---------- Tour requests ----------
 
-    // The tours table belongs to Member 3, so try a few likely column names
-    function firstField(tour, names) {
-        for (const name of names) {
-            if (tour[name]) return tour[name];
-        }
-        return "";
-    }
-
     async function loadTours() {
         const table = document.getElementById("tourTable");
         const hostelFilter = document.getElementById("tourHostelFilter");
@@ -757,8 +749,15 @@ const Staff = (function () {
                 "<th>Student</th><th>Hostel</th><th>Date</th><th>Time</th><th>Status</th><th></th>" +
                 "</tr></thead><tbody>" +
                 result.tours.map(function (tour) {
-                    const date = firstField(tour, ["tour_date", "preferred_date", "requested_date", "visit_date"]);
-                    const time = firstField(tour, ["tour_time", "preferred_time", "requested_time", "visit_time"]);
+                    // preferred_time is morning, afternoon or evening
+                    const time = tour.preferred_time
+                        ? tour.preferred_time.charAt(0).toUpperCase() + tour.preferred_time.slice(1)
+                        : "-";
+
+                    const note = tour.message
+                        ? '<span class="cell-sub" title="' + escapeHtml(tour.message) + '">Note: ' +
+                          escapeHtml(tour.message.length > 40 ? tour.message.slice(0, 40) + "..." : tour.message) + "</span>"
+                        : "";
 
                     const actions = tour.status === "pending"
                         ? '<div class="row-actions">' +
@@ -770,9 +769,9 @@ const Staff = (function () {
                         '<td><span class="cell-main">' + escapeHtml(tour.student_name) + "</span>" +
                         '<span class="cell-sub">' + escapeHtml(tour.student_email) + "</span>" +
                         '<span class="cell-sub">' + escapeHtml(tour.student_phone) + "</span></td>" +
-                        "<td>" + escapeHtml(tour.hostel_name) + "</td>" +
-                        "<td>" + (date ? niceDate(date) : "-") + "</td>" +
-                        "<td>" + (time ? escapeHtml(String(time).slice(0, 5)) : "-") + "</td>" +
+                        '<td><span class="cell-main">' + escapeHtml(tour.hostel_name) + "</span>" + note + "</td>" +
+                        "<td>" + niceDate(tour.tour_date) + "</td>" +
+                        "<td>" + escapeHtml(time) + "</td>" +
                         "<td>" + badge(tour.status) + "</td>" +
                         "<td>" + actions + "</td></tr>";
                 }).join("") +
