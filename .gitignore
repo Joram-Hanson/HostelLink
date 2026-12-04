@@ -20,8 +20,9 @@ vendor/
 node_modules/
 
 
-# Private configuration
-/backend/config/
+# Private configuration (example files are committed)
+/backend/config/*
+!/backend/config/*.example.php
 
 # Private student uploads
 /backend/uploads/
