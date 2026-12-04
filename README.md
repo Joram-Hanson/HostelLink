@@ -19,7 +19,8 @@ Tables, stable hostel and room type IDs, the hostel API endpoints with example r
    5. `backend/004_seed_demo_rooms.sql` adds demo rooms.
    6. `backend/005_add_hostel_stats.sql` adds total rooms, floors and year built (synthetic demo values) to each hostel.
    7. `backend/006_add_room_status.sql` adds a status (available / reserved / occupied) to each room and marks some demo rooms as taken, so the hostel pages can show "N rooms left" and "Fully booked". The hostel API needs this file.
-   8. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
+   8. `backend/009_create_saved_hostels_and_tours.sql` adds the `saved_hostels` and `tour_requests` tables (see [docs/SAVED_HOSTELS_AND_TOURS.md](docs/SAVED_HOSTELS_AND_TOURS.md)).
+   9. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
 
    From the command line, run `mysql -u root -p < backend/000_create_student_auth_tables.sql` and so on for each file.
 
