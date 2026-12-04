@@ -1,0 +1,65 @@
+async function loadDetailCatalogue(roomPrices, defaultRoom) {
+    const buttons = Array.from(document.querySelectorAll(".room-option[data-room]"));
+    const booking = document.querySelector('[onclick="startBooking()"]');
+    const bookingWasDisabled = booking?.disabled ?? false;
+    buttons.forEach(button => { button.disabled = true; });
+    if (booking) booking.disabled = true;
+
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    status.textContent = "Loading room prices…";
+    document.getElementById("mainPrice").after(status);
+
+    try {
+        const filename = decodeURIComponent(window.location.pathname.split("/").pop());
+        const slug = filename.replace(/\.html$/i, "").toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        const endpoint = new URL("../../backend/api/hostels.php", window.location.href);
+        endpoint.searchParams.set("slug", slug);
+
+        const response = await fetch(endpoint);
+        if (!response.ok) throw new Error("Hostel API returned HTTP " + response.status);
+        const { data: hostel } = await response.json();
+        const rates = new Map(hostel.room_types.map(room =>
+            [room.name, Number(room.price_per_semester)]
+        ));
+
+        document.querySelector(".hostel-title").textContent = hostel.name;
+        document.querySelector(".location-line").textContent = hostel.location;
+
+        for (const button of buttons) {
+            const room = button.dataset.room;
+            const price = rates.get(room);
+            const label = button.querySelector("b");
+            if (!Number.isFinite(price)) {
+                delete roomPrices[room];
+                button.classList.remove("active");
+                if (label) label.textContent = "Not currently listed";
+                continue;
+            }
+            roomPrices[room] = price;
+            if (label) label.textContent = money(price);
+            button.disabled = false;
+        }
+
+        const listed = buttons.filter(button => !button.disabled);
+        const initial = listed.find(button => button.dataset.room === defaultRoom) ?? listed[0];
+        if (!initial) {
+            document.getElementById("mainPrice").textContent = "No room types currently listed";
+            for (const id of ["selectedRoomLabel", "summaryRoom", "summaryPrice", "summaryTotal"]) {
+                const element = document.getElementById(id);
+                if (element) element.textContent = "—";
+            }
+            status.remove();
+            return;
+        }
+
+        selectRoom(initial.dataset.room);
+        status.remove();
+        if (booking) booking.disabled = bookingWasDisabled;
+    } catch (error) {
+        console.error("Could not load hostel catalogue details.", error);
+        status.textContent = "Live room prices are unavailable. Reload the page to try again.";
+        buttons.forEach(button => { button.disabled = true; });
+    }
+}
