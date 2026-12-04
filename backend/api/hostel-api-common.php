@@ -52,18 +52,34 @@ function hostelApiRows(PDO $pdo, string $sql, array $params = []): array
 
 function hostelApiRoomTypes(PDO $pdo, int $hostelId): array
 {
-    $rows = hostelApiRows($pdo, '
-        SELECT id, hostel_id, name, capacity, price_per_semester
-        FROM room_types
-        WHERE hostel_id = ? AND is_active = 1
-        ORDER BY price_per_semester, id
-    ', [$hostelId]);
+    // room_count: active rooms of this type.
+    // available_count: active rooms whose status is 'available'
+    // (needs backend/006_add_room_status.sql).
+    $rows = hostelApiRows($pdo, "
+        SELECT rt.id, rt.hostel_id, rt.name, rt.capacity, rt.price_per_semester,
+               (
+                   SELECT COUNT(*)
+                   FROM rooms AS r
+                   WHERE r.room_type_id = rt.id AND r.is_active = 1
+               ) AS room_count,
+               (
+                   SELECT COUNT(*)
+                   FROM rooms AS r
+                   WHERE r.room_type_id = rt.id AND r.is_active = 1
+                     AND r.status = 'available'
+               ) AS available_count
+        FROM room_types AS rt
+        WHERE rt.hostel_id = ? AND rt.is_active = 1
+        ORDER BY rt.price_per_semester, rt.id
+    ", [$hostelId]);
 
     foreach ($rows as &$row) {
         $row['id'] = (int) $row['id'];
         $row['hostel_id'] = (int) $row['hostel_id'];
         $row['capacity'] = (int) $row['capacity'];
         $row['price_per_semester'] = (string) $row['price_per_semester'];
+        $row['room_count'] = (int) $row['room_count'];
+        $row['available_count'] = (int) $row['available_count'];
     }
     unset($row);
 

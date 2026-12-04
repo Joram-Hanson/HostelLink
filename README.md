@@ -4,6 +4,10 @@ A hostel finder for students at Ghanaian universities (Ashesi, Academic City, UP
 
 Stack: HTML, CSS and vanilla JavaScript on the front end; PHP 8 with PDO and MySQL/MariaDB on the back end; PHPMailer for email (included in `backend/libs`).
 
+## For team members
+
+Tables, stable hostel and room type IDs, the hostel API endpoints with example responses, and the rules for adding your own tables are in [docs/DATABASE_AND_API.md](docs/DATABASE_AND_API.md). Read it before adding bookings, saved hostels, tours or dashboards.
+
 ## Local setup
 
 1. Install PHP 8 and MySQL or MariaDB (XAMPP works) and put the project folder in your web root, e.g. `htdocs/HostelLink`.
@@ -14,11 +18,12 @@ Stack: HTML, CSS and vanilla JavaScript on the front end; PHP 8 with PDO and MyS
    4. `backend/003_seed_remaining_hostels.sql` adds the hostels for the other universities.
    5. `backend/004_seed_demo_rooms.sql` adds demo rooms.
    6. `backend/005_add_hostel_stats.sql` adds total rooms, floors and year built (synthetic demo values) to each hostel.
-   7. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
+   7. `backend/006_add_room_status.sql` adds a status (available / reserved / occupied) to each room and marks some demo rooms as taken, so the hostel pages can show "N rooms left" and "Fully booked". The hostel API needs this file.
+   8. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
 
    From the command line, run `mysql -u root -p < backend/000_create_student_auth_tables.sql` and so on for each file.
 
-   If an import stops with an error like `Duplicate entry '1' for key 'PRIMARY'`, (or `Duplicate column name 'total_rooms'` for `005`), that file was already imported and your data is fine. Move on to the next file. To start over from scratch, drop the `hostelink_db` database and import everything again from `000`.
+   If an import stops with an error like `Duplicate entry '1' for key 'PRIMARY'`, (or `Duplicate column name 'total_rooms'` for `005`, `Duplicate column name 'status'` for `006`), that file was already imported and your data is fine. Move on to the next file. To start over from scratch, drop the `hostelink_db` database and import everything again from `000`.
 3. Create your config files. `backend/config/` is gitignored, so your real settings are never committed:
    - Copy `backend/config/db.example.php` to `backend/config/db.php` and set your MySQL username and password.
    - Copy `backend/config/mail.example.php` to `backend/config/mail.php`. It must exist even if you don't send email. To send real verification emails, fill in a Gmail address and a Gmail App Password.

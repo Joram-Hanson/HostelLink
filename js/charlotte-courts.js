@@ -426,7 +426,7 @@ async function loadCharlotteCourtsRoomPrices() {
             const price = Number(room.price_per_semester);
             roomPrices[roomName] = price;
             priceLabel.textContent = money(price);
-            button.disabled = false;
+            button.disabled = !showRoomAvailability(button, room);
         }
 
         const initialRoom = roomButtons.find(
@@ -434,8 +434,11 @@ async function loadCharlotteCourtsRoomPrices() {
         ) ?? roomButtons.find(button => !button.disabled);
 
         if (!initialRoom) {
+            roomButtons.forEach(button => button.classList.remove("active"));
             document.getElementById("mainPrice").textContent =
-                "No room types are currently listed.";
+                Object.keys(roomPrices).length > 0
+                    ? "All room types are fully booked."
+                    : "No room types are currently listed.";
             return;
         }
 
