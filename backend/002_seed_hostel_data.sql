@@ -1,3 +1,11 @@
+-- ONE-TIME SEED: Import this file once per hostelink_db database.
+-- Run 001_create_hostel_tables.sql first.
+-- Before importing, check that hostels, room_types, and hostel_images are empty.
+-- If this seed was already imported successfully, skip this file.
+-- Re-importing can cause duplicate-key errors because the seed uses fixed IDs.
+-- If an import fails or any of these tables already contains data, check the
+-- database state before retrying.
+
 USE hostelink_db;
 
 START TRANSACTION;
