@@ -1,68 +1,54 @@
 
 /* HOSTEL DATA */
 
-const hostels = [
-    {
-        id: 1,
-        name: "Charlotte Courts",
-        university: "Ashesi University",
-        location: "Berekuso, Eastern Region",
-        image: "../../assets/images/ashesi/Charlotte Courts.jpeg",
-        roomTypes: {
-            "3-in-1": 5900,
-            "2-in-1": 6800,
-            "1-in-1": 8300
-        }
-    },
-    {
-        id: 2,
-        name: "Columbiana",
-        university: "Ashesi University",
-        location: "Berekuso, Eastern Region",
-        image: "../../assets/images/ashesi/Columbiana Hostel.jpeg",
-        roomTypes: {
-            "3-in-1": 5900,
-            "2-in-1": 6900,
-            "1-in-1": 7500
-        }
-    },
-    {
-        id: 3,
-        name: "Dufie Platinum",
-        university: "Ashesi University",
-        location: "Berekuso, Eastern Region",
-        image: "../../assets/images/ashesi/Dufie Platinum.jpeg",
-        roomTypes: {
-            "3-in-1": 6100,
-            "2-in-1": 7400,
-            "1-in-1": 9300
-        }
-    },
-    {
-        id: 4,
-        name: "Hosanna",
-        university: "Ashesi University",
-        location: "Berekuso, Eastern Region",
-        image: "../../assets/images/ashesi/Hosanna Hostel.jpeg",
-        roomTypes: {
-            "3-in-1": 6300,
-            "2-in-1": 7500,
-            "1-in-1": 9500
-        }
-    },
-    {
-        id: 5,
-        name: "Masere",
-        university: "Ashesi University",
-        location: "Berekuso, Eastern Region",
-        image: "../../assets/images/ashesi/masere.jpeg",
-        roomTypes: {
-            "3-in-1": 6100,
-            "2-in-1": 7400,
-            "1-in-1": 9300
-        }
+let hostels = [];
+
+async function loadHostels() {
+    const endpoint = new URL("../../backend/api/hostels.php", window.location.href);
+    endpoint.searchParams.set("university", "Ashesi University");
+
+    const response = await fetch(endpoint);
+    if (!response.ok) {
+        throw new Error(`Hostel API returned HTTP ${response.status}`);
     }
-];
+
+    const { data } = await response.json();
+
+    hostels = data.map(hostel => ({
+        id: hostel.id,
+        name: hostel.name,
+        university: hostel.university,
+        location: hostel.location,
+        image: hostel.image_path
+            ? new URL(`../../${hostel.image_path}`, window.location.href).href
+            : "",
+        roomTypes: Object.fromEntries(
+            hostel.room_types.map(room => [
+                room.name,
+                Number(room.price_per_semester)
+            ])
+        )
+    }));
+
+    const suggestions = document.getElementById("hostelSuggestions");
+    if (suggestions) {
+        suggestions.replaceChildren(
+            ...hostels.map(hostel => {
+                const option = document.createElement("option");
+                option.value = hostel.name;
+                return option;
+            })
+        );
+    }
+}
+
+function escapeHostelText(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+}
 
 /* PRICE FUNCTIONS */
 
@@ -105,22 +91,22 @@ function displayHostels(hostelList = hostels) {
         hostelCard.innerHTML = `
             <div class="card-image-wrap">
                 <img
-                    src="${hostel.image}"
-                    alt="${hostel.name}"
+                    src="${escapeHostelText(hostel.image)}"
+                    alt="${escapeHostelText(hostel.name)}"
                     class="card-image"
                     loading="lazy"
                 >
                 <span class="booking-label">Student accommodation</span>
-                <button class="favorite-btn" type="button" aria-label="Add ${hostel.name} to favourites">♡</button>
+                <button class="favorite-btn" type="button" aria-label="Add ${escapeHostelText(hostel.name)} to favourites">♡</button>
                 <span class="price-badge">
-                    From ${formatPrice(startingPrice)}
+                    ${Number.isFinite(startingPrice) ? `From ${formatPrice(startingPrice)}` : "Price unavailable"}
                     <small>/ semester</small>
                 </span>
             </div>
 
             <div class="card-content">
-                <h3>${hostel.name}</h3>
-                <p class="location">📍 ${hostel.location}</p>
+                <h3>${escapeHostelText(hostel.name)}</h3>
+                <p class="location">📍 ${escapeHostelText(hostel.location)}</p>
                 <div class="card-divider"></div>
                 <div class="amenities">
                     <span class="amenity">Room options available</span>
@@ -370,8 +356,20 @@ function initializeMobileMenu() {
 
 /* INITIALIZE PAGE */
 
-document.addEventListener("DOMContentLoaded", () => {
-    displayHostels();
+document.addEventListener("DOMContentLoaded", async () => {
+    if (document.getElementById("hostelGrid")) {
+        try {
+            await loadHostels();
+            displayHostels();
+        } catch (error) {
+            console.error(error);
+            document.getElementById("hostelGrid").textContent =
+                "Unable to load hostels. Please reload the page.";
+            initializeMap();
+            initializeMobileMenu();
+            return;
+        }
+    }
 
     const searchForm = document.getElementById("searchForm");
     const sortFilter = document.getElementById("sortFilter");

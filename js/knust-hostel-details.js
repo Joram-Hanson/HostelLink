@@ -281,5 +281,5 @@ document.addEventListener("DOMContentLoaded", () => {
         document.querySelectorAll(".tab-panel").forEach(section => observer.observe(section));
     }
 
-    selectRoom("3-in-1");
+    loadDetailCatalogue(roomPrices, "3-in-1");
 });

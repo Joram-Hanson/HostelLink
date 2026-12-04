@@ -364,4 +364,4 @@ function startBooking() {
 
 /* INITIAL PAGE SETUP */
 
-selectRoom("3-in-1");
+loadDetailCatalogue(roomPrices, "3-in-1");

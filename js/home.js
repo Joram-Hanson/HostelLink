@@ -1,7 +1,7 @@
 
 /* HOSTEL DATA */
 
-const homeHostels = [
+let homeHostels = [
     /* ASHESI UNIVERSITY */
 
     {
@@ -262,7 +262,22 @@ function displayHostels(hostels) {
         return;
     }
 
-    hostels.forEach(hostel => {
+    hostels.forEach(entry => {
+        const escapeText = value => String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;");
+
+        const hostel = {
+            ...entry,
+            name: escapeText(entry.name),
+            university: escapeText(entry.university),
+            location: escapeText(entry.location),
+            image: escapeText(entry.image ?? ""),
+            rooms: escapeText(entry.rooms),
+            link: escapeText(entry.link)
+        };
         const imageContent = hostel.image
             ? `<img src="${hostel.image}" alt="${hostel.name}" class="hostel-image" loading="lazy">`
             : `<div class="hostel-placeholder"><span>${hostel.name}</span><small>Hostel photograph coming soon</small></div>`;
@@ -296,7 +311,67 @@ function displayHostels(hostels) {
     });
 }
 
-displayHostels(homeHostels);
+async function loadHomeHostels() {
+    try {
+        const endpoint = new URL("backend/api/hostels.php", window.location.href);
+
+        const response = await fetch(endpoint);
+        if (!response.ok) {
+            throw new Error(`Hostel API returned HTTP ${response.status}`);
+        }
+
+        const { data } = await response.json();
+
+        const universityLabels = new Map([
+            ["Academic City University", "Academic City"],
+            ["University of Ghana (Legon)", "University of Ghana"],
+            ["Kwame Nkrumah University of Science and Technology", "KNUST"]
+        ]);
+
+        // Keep the existing paths, including filenames with spaces and parentheses.
+        const detailLinks = new Map(homeHostels.map(hostel => {
+            const filename = hostel.link.split("/").pop();
+            const slug = filename.replace(/\.html$/, "").toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+            return [slug, hostel.link];
+        }));
+
+        homeHostels = data.map(hostel => {
+            const roomTypes = [...hostel.room_types].sort(
+                (first, second) => second.capacity - first.capacity
+            );
+            const prices = roomTypes.map(room => Number(room.price_per_semester));
+
+            return {
+                name: hostel.name,
+                university: universityLabels.get(hostel.university) ?? hostel.university,
+                location: hostel.location,
+                image: hostel.image_path?.startsWith("assets/")
+                    ? `./${hostel.image_path}`
+                    : "",
+                price: prices.length ? Math.min(...prices) : null,
+                rooms: roomTypes.length
+                    ? roomTypes.map(room => room.name).join(", ")
+                    : "Room types coming soon",
+                link: detailLinks.get(hostel.slug) ?? `pages/hostels/${encodeURIComponent(hostel.slug)}.html`
+            };
+        });
+
+        for (const group of document.querySelectorAll("#reviewHostel optgroup")) {
+            const university = universityLabels.get(group.label) ?? group.label;
+            group.replaceChildren(
+                ...homeHostels.filter(hostel => hostel.university === university)
+                    .map(hostel => new Option(hostel.name, hostel.name))
+            );
+        }
+    } catch (error) {
+        console.error("Could not load the live hostel catalogue. Showing the saved listings.", error);
+    }
+
+    displayHostels(homeHostels);
+}
+
+const homeHostelsReady = loadHomeHostels();
 
 
 /* LOCATION, UNIVERSITY AND BUDGET SEARCH */
@@ -307,8 +382,9 @@ const universityFilter = document.getElementById("universityFilter");
 const budgetFilter = document.getElementById("budgetFilter");
 
 if (locationSearch) {
-    locationSearch.addEventListener("submit", function(event) {
+    locationSearch.addEventListener("submit", async function (event) {
         event.preventDefault();
+        await homeHostelsReady;
 
         const locationValue = locationInput.value.trim().toLowerCase();
         const universityValue = universityFilter.value.toLowerCase();
@@ -365,14 +441,14 @@ const menuToggle = document.getElementById("menuToggle");
 const mainNav = document.getElementById("mainNav");
 
 if (menuToggle && mainNav) {
-    menuToggle.addEventListener("click", function() {
+    menuToggle.addEventListener("click", function () {
         const isOpen = mainNav.classList.toggle("active");
 
         menuToggle.setAttribute("aria-expanded", isOpen);
     });
 
     mainNav.querySelectorAll("a").forEach(link => {
-        link.addEventListener("click", function() {
+        link.addEventListener("click", function () {
             mainNav.classList.remove("active");
             menuToggle.setAttribute("aria-expanded", "false");
         });
@@ -652,14 +728,14 @@ const managerPrev = document.getElementById("managerPrev");
 const managerNext = document.getElementById("managerNext");
 
 if (managerTrack && managerPrev && managerNext) {
-    managerNext.addEventListener("click", function() {
+    managerNext.addEventListener("click", function () {
         managerTrack.scrollBy({
             left: 303,
             behavior: "smooth"
         });
     });
 
-    managerPrev.addEventListener("click", function() {
+    managerPrev.addEventListener("click", function () {
         managerTrack.scrollBy({
             left: -303,
             behavior: "smooth"
@@ -674,7 +750,7 @@ const reviewForm = document.getElementById("reviewForm");
 const reviewFeedback = document.getElementById("reviewFeedback");
 
 if (reviewForm) {
-    reviewForm.addEventListener("submit", function(event) {
+    reviewForm.addEventListener("submit", function (event) {
         event.preventDefault();
 
         reviewFeedback.textContent =
