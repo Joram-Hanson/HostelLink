@@ -1,68 +1,7 @@
 
 /* LEGON HOSTEL DATA */
 
-const hostels = [
-    {
-        id: 1,
-        name: "African Union Hall (Pentagon)",
-        university: "University of Ghana (Legon)",
-        location: "Legon, Accra, Ghana",
-        image: "../../assets/images/legon/auhall.jpg",
-        roomTypes: {
-            "3-in-1": 5000,
-            "2-in-1": 6200,
-            "1-in-1": 7800
-        }
-    },
-    {
-        id: 2,
-        name: "Evandy Hostel",
-        university: "University of Ghana (Legon)",
-        location: "Legon, Accra, Ghana",
-        image: "../../assets/images/legon/evandyh.jpg",
-        roomTypes: {
-            "3-in-1": 5400,
-            "2-in-1": 6600,
-            "1-in-1": 8200
-        }
-    },
-    {
-        id: 3,
-        name: "Bani International Students Hostel",
-        university: "University of Ghana (Legon)",
-        location: "Legon, Accra, Ghana",
-        image: "../../assets/images/legon/banihostel.jpg",
-        roomTypes: {
-            "3-in-1": 4900,
-            "2-in-1": 6100,
-            "1-in-1": 7600
-        }
-    },
-    {
-        id: 4,
-        name: "James Topp Nelson Yankah Hostel (TF Hostel)",
-        university: "University of Ghana (Legon)",
-        location: "Legon, Accra, Ghana",
-        image: "../../assets/images/legon/TFhostel.jpg",
-        roomTypes: {
-            "3-in-1": 4700,
-            "2-in-1": 5900,
-            "1-in-1": 7400
-        }
-    },
-    {
-        id: 5,
-        name: "Aseda Hostel Annex",
-        university: "University of Ghana (Legon)",
-        location: "Legon, Accra, Ghana",
-        image: "../../assets/images/legon/Asedah.jpg",
-        roomTypes: {
-            "3-in-1": 4500,
-            "2-in-1": 5700,
-            "1-in-1": 7200
-        }
-    }
-];
+let hostels = [];
 
 /* PRICE FUNCTIONS */
 
@@ -105,8 +44,8 @@ function displayHostels(hostelList = hostels) {
         hostelCard.innerHTML = `
             <div class="card-image-wrap">
                 <img
-                    src="${hostel.image}"
-                    alt="${hostel.name}"
+                    src="${escapeCatalogueText(hostel.image)}"
+                    alt="${escapeCatalogueText(hostel.name)}"
                     class="card-image"
                     loading="lazy"
                 >
@@ -114,17 +53,16 @@ function displayHostels(hostelList = hostels) {
                 <span class="booking-label">Student accommodation</span>
 
                 <button class="favorite-btn" type="button"
-                        aria-label="Add ${hostel.name} to favourites">♡</button>
+                        aria-label="Add ${escapeCatalogueText(hostel.name)} to favourites">♡</button>
 
                 <span class="price-badge">
-                    From ${formatPrice(startingPrice)}
-                    <small>/ semester</small>
+                    ${Number.isFinite(startingPrice) ? `From ${formatPrice(startingPrice)} <small>/ semester</small>` : "Price unavailable"}
                 </span>
             </div>
 
             <div class="card-content">
-                <h3>${hostel.name}</h3>
-                <p class="location">📍 ${hostel.location}</p>
+                <h3>${escapeCatalogueText(hostel.name)}</h3>
+                <p class="location">📍 ${escapeCatalogueText(hostel.location)}</p>
 
                 <div class="card-divider"></div>
 
@@ -146,7 +84,7 @@ function displayHostels(hostelList = hostels) {
         const image = hostelCard.querySelector(".card-image");
 
         image.addEventListener("error", () => {
-            image.alt = `${hostel.name} image unavailable`;
+            image.alt = `${escapeCatalogueText(hostel.name)} image unavailable`;
         });
 
         const favoriteButton = hostelCard.querySelector(".favorite-btn");
@@ -384,8 +322,21 @@ function initializeMobileMenu() {
 
 /* INITIALIZE PAGE */
 
-document.addEventListener("DOMContentLoaded", () => {
-    displayHostels();
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        hostels = await loadUniversityCatalogue("University of Ghana (Legon)");
+        displayHostels();
+    } catch (error) {
+        console.error(error);
+        const grid = document.getElementById("hostelGrid");
+        if (grid) grid.textContent = "Unable to load hostels. Please reload the page.";
+        document.getElementById("searchForm")?.addEventListener("submit", event => {
+            event.preventDefault();
+        });
+        initializeMap();
+        initializeMobileMenu();
+        return;
+    }
 
     const searchForm = document.getElementById("searchForm");
     const sortFilter = document.getElementById("sortFilter");

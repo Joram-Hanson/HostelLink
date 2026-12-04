@@ -1,68 +1,7 @@
 
 /* KNUST HOSTEL DATA */
 
-const hostels = [
-    {
-        id: 1,
-        name: "Franco Main Kumasi",
-        university: "Kwame Nkrumah University of Science and Technology",
-        location: "Kumasi, Ghana",
-        image: "../../assets/images/knust/francoMain.jpg",
-        roomTypes: {
-            "3-in-1": 4200,
-            "2-in-1": 5300,
-            "1-in-1": 6800
-        }
-    },
-    {
-        id: 2,
-        name: "Fordjour Memorial",
-        university: "Kwame Nkrumah University of Science and Technology",
-        location: "Kumasi, Ghana",
-        image: "../../assets/images/knust/fordjourMemorial.jpg",
-        roomTypes: {
-            "3-in-1": 3900,
-            "2-in-1": 5000,
-            "1-in-1": 6500
-        }
-    },
-    {
-        id: 3,
-        name: "ABC Hostel",
-        university: "Kwame Nkrumah University of Science and Technology",
-        location: "Kumasi, Ghana",
-        image: "../../assets/images/knust/ABCHostel.jpg",
-        roomTypes: {
-            "3-in-1": 4500,
-            "2-in-1": 5600,
-            "1-in-1": 7100
-        }
-    },
-    {
-        id: 4,
-        name: "Amandah Hostel",
-        university: "Kwame Nkrumah University of Science and Technology",
-        location: "Kumasi, Ghana",
-        image: "../../assets/images/knust/AmandahHostel.jpg",
-        roomTypes: {
-            "3-in-1": 4000,
-            "2-in-1": 5200,
-            "1-in-1": 6700
-        }
-    },
-    {
-        id: 5,
-        name: "White House Hostel",
-        university: "Kwame Nkrumah University of Science and Technology",
-        location: "Kumasi, Ghana",
-        image: "../../assets/images/knust/WhitehouseHostel.jpg",
-        roomTypes: {
-            "3-in-1": 4300,
-            "2-in-1": 5500,
-            "1-in-1": 7000
-        }
-    }
-];
+let hostels = [];
 
 /* PRICE FUNCTIONS */
 
@@ -105,8 +44,8 @@ function displayHostels(hostelList = hostels) {
         hostelCard.innerHTML = `
             <div class="card-image-wrap">
                 <img
-                    src="${hostel.image}"
-                    alt="${hostel.name}"
+                    src="${escapeCatalogueText(hostel.image)}"
+                    alt="${escapeCatalogueText(hostel.name)}"
                     class="card-image"
                     loading="lazy"
                 >
@@ -114,17 +53,16 @@ function displayHostels(hostelList = hostels) {
                 <span class="booking-label">Student accommodation</span>
 
                 <button class="favorite-btn" type="button"
-                        aria-label="Add ${hostel.name} to favourites">♡</button>
+                        aria-label="Add ${escapeCatalogueText(hostel.name)} to favourites">♡</button>
 
                 <span class="price-badge">
-                    From ${formatPrice(startingPrice)}
-                    <small>/ semester</small>
+                    ${Number.isFinite(startingPrice) ? `From ${formatPrice(startingPrice)} <small>/ semester</small>` : "Price unavailable"}
                 </span>
             </div>
 
             <div class="card-content">
-                <h3>${hostel.name}</h3>
-                <p class="location">📍 ${hostel.location}</p>
+                <h3>${escapeCatalogueText(hostel.name)}</h3>
+                <p class="location">📍 ${escapeCatalogueText(hostel.location)}</p>
 
                 <div class="card-divider"></div>
 
@@ -146,7 +84,7 @@ function displayHostels(hostelList = hostels) {
         const image = hostelCard.querySelector(".card-image");
 
         image.addEventListener("error", () => {
-            image.alt = `${hostel.name} image unavailable`;
+            image.alt = `${escapeCatalogueText(hostel.name)} image unavailable`;
         });
 
         const favoriteButton = hostelCard.querySelector(".favorite-btn");
@@ -384,8 +322,21 @@ function initializeMobileMenu() {
 
 /* INITIALIZE PAGE */
 
-document.addEventListener("DOMContentLoaded", () => {
-    displayHostels();
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        hostels = await loadUniversityCatalogue("Kwame Nkrumah University of Science and Technology");
+        displayHostels();
+    } catch (error) {
+        console.error(error);
+        const grid = document.getElementById("hostelGrid");
+        if (grid) grid.textContent = "Unable to load hostels. Please reload the page.";
+        document.getElementById("searchForm")?.addEventListener("submit", event => {
+            event.preventDefault();
+        });
+        initializeMap();
+        initializeMobileMenu();
+        return;
+    }
 
     const searchForm = document.getElementById("searchForm");
     const sortFilter = document.getElementById("sortFilter");

@@ -1,68 +1,7 @@
 
 /* ACADEMIC CITY HOSTEL DATA */
 
-const hostels = [
-    {
-        id: 1,
-        name: "ACity Hostel A",
-        university: "Academic City University",
-        location: "Agbogba — On-campus",
-        image: "../../assets/images/acity/acityA.jpg",
-        roomTypes: {
-            "3-in-1": 6000,
-            "2-in-1": 7400,
-            "1-in-1": 9000
-        }
-    },
-    {
-        id: 2,
-        name: "ACity Hostel B",
-        university: "Academic City University",
-        location: "Agbogba — On-campus",
-        image: "../../assets/images/acity/acityB.jpg",
-        roomTypes: {
-            "3-in-1": 6200,
-            "2-in-1": 7600,
-            "1-in-1": 9300
-        }
-    },
-    {
-        id: 3,
-        name: "Xtracity Hostels and Apartments",
-        university: "Academic City University",
-        location: "Agbogba — Off-campus",
-        image: "../../assets/images/acity/xha.jpg",
-        roomTypes: {
-            "3-in-1": 6800,
-            "2-in-1": 8300,
-            "1-in-1": 10500
-        }
-    },
-    {
-        id: 4,
-        name: "Emmanuel Hostel",
-        university: "Academic City University",
-        location: "Haatso — Off-campus",
-        image: "../../assets/images/acity/eh.jpg",
-        roomTypes: {
-            "3-in-1": 6300,
-            "2-in-1": 7800,
-            "1-in-1": 9800
-        }
-    },
-    {
-        id: 5,
-        name: "Lin-Mart Hostels and Apartment",
-        university: "Academic City University",
-        location: "Haatso–Atomic — Off-campus",
-        image: "../../assets/images/acity/lmeh.jpg",
-        roomTypes: {
-            "3-in-1": 7000,
-            "2-in-1": 8600,
-            "1-in-1": 10900
-        }
-    }
-];
+let hostels = [];
 
 
 /* PRICE FUNCTIONS */
@@ -107,14 +46,14 @@ function displayHostels(hostelList = hostels) {
 
         const imageContent = hostel.image
             ? `<img
-                    src="${hostel.image}"
-                    alt="${hostel.name}"
+                    src="${escapeCatalogueText(hostel.image)}"
+                    alt="${escapeCatalogueText(hostel.name)}"
                     class="card-image"
                     loading="lazy"
                 >`
             : `<div class="card-image-placeholder">
                     <span class="placeholder-icon">▧</span>
-                    <strong>${hostel.name}</strong>
+                    <strong>${escapeCatalogueText(hostel.name)}</strong>
                     <small>Hostel cover image coming soon</small>
                 </div>`;
 
@@ -127,19 +66,18 @@ function displayHostels(hostelList = hostels) {
                 <button
                     class="favorite-btn"
                     type="button"
-                    aria-label="Add ${hostel.name} to favourites"
+                    aria-label="Add ${escapeCatalogueText(hostel.name)} to favourites"
                 >♡</button>
 
                 <span class="price-badge">
-                    From ${formatPrice(startingPrice)}
-                    <small>/ semester</small>
+                    ${Number.isFinite(startingPrice) ? `From ${formatPrice(startingPrice)} <small>/ semester</small>` : "Price unavailable"}
                 </span>
             </div>
 
             <div class="card-content">
-                <h3>${hostel.name}</h3>
+                <h3>${escapeCatalogueText(hostel.name)}</h3>
 
-                <p class="location">📍 ${hostel.location}</p>
+                <p class="location">📍 ${escapeCatalogueText(hostel.location)}</p>
 
                 <div class="card-divider"></div>
 
@@ -466,8 +404,21 @@ function initializeMobileMenu() {
 
 /* INITIALIZE PAGE */
 
-document.addEventListener("DOMContentLoaded", () => {
-    displayHostels();
+document.addEventListener("DOMContentLoaded", async () => {
+    try {
+        hostels = await loadUniversityCatalogue("Academic City University");
+        displayHostels();
+    } catch (error) {
+        console.error(error);
+        const grid = document.getElementById("hostelGrid");
+        if (grid) grid.textContent = "Unable to load hostels. Please reload the page.";
+        document.getElementById("searchForm")?.addEventListener("submit", event => {
+            event.preventDefault();
+        });
+        initializeLocationTabs();
+        initializeMobileMenu();
+        return;
+    }
 
     initializeAcademicCityMap();
 
