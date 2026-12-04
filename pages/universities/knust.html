@@ -171,11 +171,14 @@
         <div id="campusView" class="campus-view hidden"
              role="tabpanel"
              aria-label="KNUST campus photograph">
-
-          <!-- Add the KNUST campus image here when it is available. -->
-          <img id="campusImage" alt="Kwame Nkrumah University of Science and Technology campus" />
+          <img id="campusImage" data-src="../../assets/images/knust/knust.jpg" alt="Kwame Nkrumah University of Science and Technology campus" />
 
           <span class="campus-caption">KNUST · Kumasi</span>
+          <div class="campus-placeholder">
+            <span class="campus-placeholder-icon" aria-hidden="true">▧</span>
+            <h3>KNUST</h3>
+            <p>Campus photograph coming soon.</p>
+          </div>
         </div>
       </aside>
 
@@ -261,6 +264,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="../../js/university-catalogue.js"></script>
   <script src="../../js/knust.js"></script>
+  <script src="../../js/campus-photo.js"></script>
 
 </body>
 </html>

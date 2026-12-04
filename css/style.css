@@ -305,6 +305,40 @@ select {
   object-fit: cover;
 }
 
+/* Campus photo vs. "coming soon" placeholder (see js/campus-photo.js) */
+.campus-view:not(.has-photo) img,
+.campus-view:not(.has-photo) .campus-caption,
+.campus-view.has-photo .campus-placeholder {
+  display: none;
+}
+
+.campus-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  min-height: inherit;
+  padding: 24px;
+  text-align: center;
+  color: #4a5568;
+}
+
+.campus-placeholder-icon {
+  font-size: 2.5rem;
+  color: #9aa5b5;
+}
+
+.campus-placeholder h3 {
+  margin: 0;
+  color: #080b2d;
+}
+
+.campus-placeholder p {
+  margin: 0;
+}
+
 .campus-caption {
   position: absolute;
   left: 15px;
