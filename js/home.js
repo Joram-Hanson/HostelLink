@@ -314,7 +314,6 @@ function displayHostels(hostels) {
 async function loadHomeHostels() {
     try {
         const endpoint = new URL("backend/api/hostels.php", window.location.href);
-        endpoint.searchParams.set("university", "Ashesi University");
 
         const response = await fetch(endpoint);
         if (!response.ok) {
@@ -323,7 +322,21 @@ async function loadHomeHostels() {
 
         const { data } = await response.json();
 
-        const ashesiHostels = data.map(hostel => {
+        const universityLabels = new Map([
+            ["Academic City University", "Academic City"],
+            ["University of Ghana (Legon)", "University of Ghana"],
+            ["Kwame Nkrumah University of Science and Technology", "KNUST"]
+        ]);
+
+        // Keep the existing paths, including filenames with spaces and parentheses.
+        const detailLinks = new Map(homeHostels.map(hostel => {
+            const filename = hostel.link.split("/").pop();
+            const slug = filename.replace(/\.html$/, "").toLowerCase()
+                .replace(/[^a-z0-9]+/g, "-").replace(/-$/, "");
+            return [slug, hostel.link];
+        }));
+
+        homeHostels = data.map(hostel => {
             const roomTypes = [...hostel.room_types].sort(
                 (first, second) => second.capacity - first.capacity
             );
@@ -331,7 +344,7 @@ async function loadHomeHostels() {
 
             return {
                 name: hostel.name,
-                university: hostel.university,
+                university: universityLabels.get(hostel.university) ?? hostel.university,
                 location: hostel.location,
                 image: hostel.image_path?.startsWith("assets/")
                     ? `./${hostel.image_path}`
@@ -340,26 +353,19 @@ async function loadHomeHostels() {
                 rooms: roomTypes.length
                     ? roomTypes.map(room => room.name).join(", ")
                     : "Room types coming soon",
-                link: `pages/hostels/${encodeURIComponent(hostel.slug)}.html`
+                link: detailLinks.get(hostel.slug) ?? `pages/hostels/${encodeURIComponent(hostel.slug)}.html`
             };
         });
 
-        homeHostels = [
-            ...ashesiHostels,
-            ...homeHostels.filter(hostel => hostel.university !== "Ashesi University")
-        ];
-
-        const ashesiOptions = document.querySelector(
-            '#reviewHostel optgroup[label="Ashesi University"]'
-        );
-
-        if (ashesiOptions) {
-            ashesiOptions.replaceChildren(
-                ...ashesiHostels.map(hostel => new Option(hostel.name, hostel.name))
+        for (const group of document.querySelectorAll("#reviewHostel optgroup")) {
+            const university = universityLabels.get(group.label) ?? group.label;
+            group.replaceChildren(
+                ...homeHostels.filter(hostel => hostel.university === university)
+                    .map(hostel => new Option(hostel.name, hostel.name))
             );
         }
     } catch (error) {
-        console.error("Could not load Ashesi hostels for the homepage.", error);
+        console.error("Could not load the live hostel catalogue. Showing the saved listings.", error);
     }
 
     displayHostels(homeHostels);
