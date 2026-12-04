@@ -20,6 +20,7 @@ async function loadDetailCatalogue(roomPrices, defaultRoom) {
         const response = await fetch(endpoint);
         if (!response.ok) throw new Error("Hostel API returned HTTP " + response.status);
         const { data: hostel } = await response.json();
+        fillHostelStats(hostel);
         const rates = new Map(hostel.room_types.map(room =>
             [room.name, Number(room.price_per_semester)]
         ));
@@ -62,4 +63,24 @@ async function loadDetailCatalogue(roomPrices, defaultRoom) {
         status.textContent = "Live room prices are unavailable. Reload the page to try again.";
         buttons.forEach(button => { button.disabled = true; });
     }
+}
+
+/* Fills the "Total rooms", "Hostel floors" and "Year built/established"
+   tiles from the hostel API. Tiles with other labels are left alone. */
+function fillHostelStats(hostel) {
+    const fields = {
+        "total rooms": "total_rooms",
+        "hostel floors": "floors",
+        "year built": "year_built",
+        "year established": "year_built",
+    };
+
+    document.querySelectorAll(".hostel-stats .stat").forEach(stat => {
+        const label = stat.querySelector("small")?.textContent.trim().toLowerCase();
+        const value = hostel[fields[label]];
+        const target = stat.querySelector("strong");
+        if (target && value !== null && value !== undefined) {
+            target.textContent = String(value);
+        }
+    });
 }

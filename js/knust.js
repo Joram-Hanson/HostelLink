@@ -270,11 +270,6 @@ function initializeMap() {
     const mapTab = document.getElementById("mapTab");
     const campusTab = document.getElementById("campusTab");
     const campusView = document.getElementById("campusView");
-    const campusImage = document.getElementById("campusImage");
-
-    if (campusImage) {
-        campusImage.src = "../../assets/images/knust/knust.jpg";
-    }
 
     mapTab?.addEventListener("click", () => {
         mapElement.classList.remove("hidden");

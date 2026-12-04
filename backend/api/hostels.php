@@ -26,7 +26,8 @@ try {
     if ($id !== null || $slug !== null) {
         $lookup = $id !== null ? 'id = ?' : 'slug = ?';
         $rows = hostelApiRows($pdo, "
-            SELECT id, name, slug, university, location, description
+            SELECT id, name, slug, university, location, description,
+                   total_rooms, floors, year_built
             FROM hostels
             WHERE is_active = 1 AND $lookup
         ", [$id ?? $slug]);
@@ -37,6 +38,9 @@ try {
 
         $hostel = $rows[0];
         $hostel['id'] = (int) $hostel['id'];
+        foreach (['total_rooms', 'floors', 'year_built'] as $stat) {
+            $hostel[$stat] = $hostel[$stat] === null ? null : (int) $hostel[$stat];
+        }
 
         $hostel['images'] = hostelApiRows($pdo, '
             SELECT image_path, alt_text
