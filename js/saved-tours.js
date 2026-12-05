@@ -146,7 +146,8 @@
             const saved = hostel ? savedIds.has(Number(hostel.id)) : false;
 
             button.classList.toggle("is-favorite", saved);
-            button.textContent = saved ? "♥" : "♡";
+            const heart = saved ? "♥" : "♡";
+            if (button.textContent !== heart) button.textContent = heart;
         });
     }
 

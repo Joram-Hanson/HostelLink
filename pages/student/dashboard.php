@@ -143,7 +143,7 @@ if (!isStudentSessionValid()) {
                     <div class="summary-card">
                         <div class="summary-icon">▤</div>
                         <p>My Requests</p>
-                        <h3>0</h3>
+                        <h3 id="bookingRequestCount">0</h3>
                         <span>Submitted requests</span>
                     </div>
 
@@ -241,18 +241,16 @@ if (!isStudentSessionValid()) {
                 </div>
 
                 <div class="content-card">
-                    <div class="empty-state">
-                        <div class="empty-icon">▤</div>
-                        <h3>No requests yet</h3>
-                        <p>
-                            When you submit a hostel request,
-                            it will appear here.
-                        </p>
-                        <a href="../../index.html" class="primary-button">
-                            Explore Hostels
-                        </a>
-                    </div>
-                </div>
+    <p>
+        <a class="primary-button" href="book-room.php">
+            Request a room
+        </a>
+    </p>
+
+    <p id="bookingsStatus" role="status"></p>
+
+    <div id="bookingRequestsList"></div>
+</div>
 
             </section>
 
@@ -457,8 +455,8 @@ if (!isStudentSessionValid()) {
 
     </div>
 
-
+    <script>window.HOSTELLINK_CSRF = <?= json_encode((string)($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <script src="../../js/student.js"></script>
-
+    <script src="../../js/student-bookings.js"></script>
 </body>
 </html>

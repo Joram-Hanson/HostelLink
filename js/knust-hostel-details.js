@@ -211,24 +211,32 @@ function selectTime(time, button) {
     button.classList.add("active");
 }
 
+const KNUST_HOSTEL_IDS = {
+    "Franco Main Kumasi": 21,
+    "Fordjour Memorial": 22,
+    "ABC Hostel": 23,
+    "Amandah Hostel": 24,
+    "White House Hostel": 25
+};
+
 function startBooking() {
-    const payment = document.querySelector('input[name="payment"]:checked');
-    if (!payment) {
-        alert("Please select a payment method.");
+    if (!selectedRoom || !roomPrices[selectedRoom]) {
+        alert("Please select a room type first.");
         return;
     }
 
-    const addons = calculateAddonCost();
-    alert(
-        "Your booking selection:\\n\\n" +
-        "Hostel: " + config.name + "\\n" +
-        "Room: " + selectedRoom + "\\n" +
-        "Semester price: " + money(roomPrices[selectedRoom]) + "\\n" +
-        "Optional items: " + money(addons) + "\\n" +
-        "Total: " + money(roomPrices[selectedRoom] + addons) +
-        "\\nPayment method: " + payment.value +
-        "\\n\\nThe real reservation and payment process will be connected to PHP, MySQL and Paystack."
-    );
+    if (!KNUST_HOSTEL_IDS[config.name]) {
+        alert("Booking is not available for this hostel yet.");
+        return;
+    }
+
+    const params = new URLSearchParams({
+        hostel_id: String(KNUST_HOSTEL_IDS[config.name] || ""),
+        room: selectedRoom
+    });
+
+    window.location.href =
+        "../../pages/student/book-room.php?" + params.toString();
 }
 
 document.addEventListener("DOMContentLoaded", () => {
