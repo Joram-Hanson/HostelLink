@@ -338,28 +338,18 @@ document.getElementById("tourForm")
 /* BOOKING DEMONSTRATION */
 
 function startBooking() {
-
-    const payment = document.querySelector(
-        'input[name="payment"]:checked'
-    );
-
-    if (!payment) {
-        alert("Please select a payment method.");
+    if (!selectedRoom || !roomPrices[selectedRoom]) {
+        alert("Please select a room type first.");
         return;
     }
 
-    const total = roomPrices[selectedRoom] + calculateAddonCost();
+    const params = new URLSearchParams({
+        hostel_id: "6",
+        room: selectedRoom
+    });
 
-    alert(
-        "Your booking selection:\n\n" +
-        "Hostel: Ghana Hostels Limited\n" +
-        "Room: " + selectedRoom + "\n" +
-        "Semester price: " + money(roomPrices[selectedRoom]) + "\n" +
-        "Optional items: " + money(calculateAddonCost()) + "\n" +
-        "Total: " + money(total) +
-        "\nPayment method: " + payment.value +
-        "\n\nThe real reservation and payment process will be connected to PHP, MySQL and Paystack."
-    );
+    window.location.href =
+        "../../pages/student/book-room.php?" + params.toString();
 }
 
 /* INITIAL PAGE SETUP */
