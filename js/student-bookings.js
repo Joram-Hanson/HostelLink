@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
     const list = document.getElementById('bookingRequestsList');
-    const notice = document.getElementById('bookingsStatus');q
+    const notice = document.getElementById('bookingsStatus');
     const count = document.getElementById('bookingRequestCount');
     if (!list) return;
     const endpoint = '../../backend/routes/bookings.php';
