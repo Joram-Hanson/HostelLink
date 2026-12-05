@@ -156,7 +156,7 @@ class StaffDashboardController
                     staffReply(409, false, $error);
                 }
 
-                staffReply(200, true, $decision === 'approved' ? 'Request approved.' : 'Request rejected.');
+                staffReply(200, true, $decision === 'approved' ? 'Request approved. A room is now held for this student.' : 'Request rejected.');
 
             case 'assign_room':
                 $bookingId = positiveId($data['booking_id'] ?? null);

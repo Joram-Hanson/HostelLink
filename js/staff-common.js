@@ -605,10 +605,16 @@ const Staff = (function () {
                 '<button class="small-button approve" data-booking="' + booking.id + '" data-decision="approved">Approve</button>' +
                 '<button class="small-button danger" data-booking="' + booking.id + '" data-decision="rejected">Reject</button>' +
                 "</div>";
-        } else if (booking.status === "approved" && !booking.room_id) {
+        } else if (booking.status === "approved" && (!booking.room_id || booking.room_status === "reserved")) {
+            // Approving holds a room; the manager confirms it (or picks another) here
             actions = '<button class="small-button" data-assign="' + booking.id + '" data-label="' +
                 escapeHtml(booking.student_name + ", " + booking.room_type_name + " at " + booking.hostel_name) +
-                '">Assign room</button>';
+                '">' + (booking.room_id ? "Confirm room" : "Assign room") + "</button>";
+        }
+
+        let roomCell = booking.room_number ? escapeHtml(booking.room_number) : "-";
+        if (booking.room_number && booking.room_status === "reserved") {
+            roomCell += '<span class="cell-sub">Held, not confirmed</span>';
         }
 
         const note = booking.message
@@ -626,7 +632,7 @@ const Staff = (function () {
             '<span class="cell-sub">Moves in ' + niceDate(booking.requested_move_in) + "</span></td>" +
             "<td>" + money(booking.price_per_semester) + "</td>" +
             "<td>" + badge(booking.status) + "</td>" +
-            "<td>" + (booking.room_number ? escapeHtml(booking.room_number) : "-") + "</td>" +
+            "<td>" + roomCell + "</td>" +
             "<td>" + actions + "</td>" +
             "</tr>";
     }
@@ -654,7 +660,8 @@ const Staff = (function () {
             }
 
             select.innerHTML = result.rooms.map(function (room) {
-                return '<option value="' + room.id + '">' + escapeHtml(room.room_number) + "</option>";
+                const held = Number(room.is_held) === 1 ? " (held for this student)" : "";
+                return '<option value="' + room.id + '">' + escapeHtml(room.room_number) + held + "</option>";
             }).join("");
         } catch (error) {
             showMessage(message, error.message, false);

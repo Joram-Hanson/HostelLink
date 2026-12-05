@@ -419,6 +419,7 @@ class HostelManagement
             "SELECT b.id, b.hostel_id, b.room_type_id, b.room_id, b.semester,
                     b.requested_move_in, b.price_per_semester, b.message, b.status, b.created_at,
                     h.name AS hostel_name, rt.name AS room_type_name, r.room_number,
+                    r.status AS room_status,
                     CONCAT(s.first_name, ' ', s.last_name) AS student_name,
                     s.email AS student_email, s.phone AS student_phone
              FROM booking_requests b
@@ -460,6 +461,9 @@ class HostelManagement
     }
 
     // Approve or reject a pending request. Returns an error message, or null if it worked.
+    // Approving holds a free room of the requested type for the student: the room
+    // is marked 'reserved' and saved on the booking, all in one transaction with
+    // row locks so two staff can't approve into the same last room.
     public function decideBooking(int $bookingId, string $decision): ?string
     {
         if (!$this->bookingsReady()) {
@@ -468,25 +472,86 @@ class HostelManagement
 
         [$where, $params] = $this->scopeWhere('hostel_id');
 
-        // active_marker is Member 2's trick for "one live request per room
-        // type": it stays 1 for approved and goes NULL for rejected
-        $marker = $decision === 'approved' ? '1' : 'NULL';
+        $this->db->beginTransaction();
 
-        $stmt = $this->db->prepare(
-            "UPDATE booking_requests
-             SET status = ?, active_marker = {$marker}
-             WHERE id = ? AND status = 'pending' AND {$where}"
-        );
-        $stmt->execute(array_merge([$decision, $bookingId], $params));
+        try {
+            $stmt = $this->db->prepare(
+                "SELECT id, room_type_id, room_id, status
+                 FROM booking_requests
+                 WHERE id = ? AND {$where}
+                 FOR UPDATE"
+            );
+            $stmt->execute(array_merge([$bookingId], $params));
+            $booking = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if ($stmt->rowCount() === 0) {
-            return 'Only pending requests for your hostels can be approved or rejected.';
+            if (!$booking || $booking['status'] !== 'pending') {
+                $this->db->rollBack();
+                return 'Only pending requests for your hostels can be approved or rejected.';
+            }
+
+            if ($decision === 'approved') {
+                $stmt = $this->db->prepare(
+                    "SELECT id FROM rooms
+                     WHERE room_type_id = ? AND is_active = 1 AND status = 'available'
+                     ORDER BY room_number, id
+                     LIMIT 1
+                     FOR UPDATE"
+                );
+                $stmt->execute([(int) $booking['room_type_id']]);
+                $roomId = $stmt->fetchColumn();
+
+                if ($roomId === false) {
+                    $this->db->rollBack();
+                    return 'There is no free room of this type left, so this request cannot be approved. ' .
+                        'Free up or add a room first, or reject the request.';
+                }
+
+                $this->db->prepare("UPDATE rooms SET status = 'reserved' WHERE id = ?")
+                    ->execute([(int) $roomId]);
+
+                // active_marker is Member 2's trick for "one live request per
+                // room type": it stays 1 while the booking is live
+                $this->db->prepare(
+                    "UPDATE booking_requests
+                     SET status = 'approved', active_marker = 1, room_id = ?
+                     WHERE id = ?"
+                )->execute([(int) $roomId, $bookingId]);
+            } else {
+                $this->releaseReservedRoom($booking['room_id']);
+
+                $this->db->prepare(
+                    "UPDATE booking_requests
+                     SET status = 'rejected', active_marker = NULL, room_id = NULL
+                     WHERE id = ?"
+                )->execute([$bookingId]);
+            }
+
+            $this->db->commit();
+            return null;
+
+        } catch (Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
         }
-
-        return null;
     }
 
-    // Rooms that could be given to an approved booking (same room type, free)
+    // Put a room that was only being held back to 'available'. A room that is
+    // already 'occupied' is left alone. Call inside a transaction.
+    private function releaseReservedRoom(mixed $roomId): void
+    {
+        if ($roomId === null) {
+            return;
+        }
+
+        $this->db->prepare(
+            "UPDATE rooms SET status = 'available' WHERE id = ? AND status = 'reserved'"
+        )->execute([(int) $roomId]);
+    }
+
+    // Rooms that could be given to an approved booking: free rooms of the same
+    // type, plus the room already being held for this booking (listed first)
     public function roomsForBooking(int $bookingId): array|false
     {
         if (!$this->bookingsReady()) {
@@ -496,20 +561,22 @@ class HostelManagement
         [$where, $params] = $this->scopeWhere('b.hostel_id');
 
         $stmt = $this->db->prepare(
-            "SELECT r.id, r.room_number
+            "SELECT r.id, r.room_number, (r.id = b.room_id) AS is_held
              FROM booking_requests b
              JOIN rooms r ON r.room_type_id = b.room_type_id
              WHERE b.id = ? AND {$where}
-               AND r.is_active = 1 AND r.status = 'available'
-             ORDER BY r.room_number"
+               AND r.is_active = 1
+               AND (r.status = 'available' OR (r.id = b.room_id AND r.status = 'reserved'))
+             ORDER BY is_held DESC, r.room_number"
         );
         $stmt->execute(array_merge([$bookingId], $params));
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Give an approved booking a physical room. Done in a transaction with
-    // row locks so two staff can't hand out the same room at the same time.
+    // Confirm the room for an approved booking: the held room, or a different
+    // free room (the held one is then released). The chosen room becomes
+    // 'occupied'. Transaction with row locks, as above.
     public function assignRoom(int $bookingId, int $roomId): ?string
     {
         if (!$this->bookingsReady()) {
@@ -540,9 +607,16 @@ class HostelManagement
                 return 'Approve the request before assigning a room.';
             }
 
-            if ($booking['room_id'] !== null) {
-                $this->db->rollBack();
-                return 'This booking already has a room.';
+            $heldRoomId = $booking['room_id'] !== null ? (int) $booking['room_id'] : null;
+
+            if ($heldRoomId !== null) {
+                $stmt = $this->db->prepare('SELECT status FROM rooms WHERE id = ? FOR UPDATE');
+                $stmt->execute([$heldRoomId]);
+
+                if ($stmt->fetchColumn() === 'occupied') {
+                    $this->db->rollBack();
+                    return 'This booking already has a room.';
+                }
             }
 
             $stmt = $this->db->prepare(
@@ -551,14 +625,22 @@ class HostelManagement
             $stmt->execute([$roomId]);
             $room = $stmt->fetch(PDO::FETCH_ASSOC);
 
+            $isHeldRoom = $heldRoomId !== null && $roomId === $heldRoomId;
+            $isFree = $room && ($room['status'] === 'available' ||
+                ($isHeldRoom && $room['status'] === 'reserved'));
+
             if (
                 !$room ||
                 (int) $room['room_type_id'] !== (int) $booking['room_type_id'] ||
                 (int) $room['is_active'] !== 1 ||
-                $room['status'] !== 'available'
+                !$isFree
             ) {
                 $this->db->rollBack();
                 return 'That room is not free for this room type any more.';
+            }
+
+            if (!$isHeldRoom) {
+                $this->releaseReservedRoom($heldRoomId);
             }
 
             $this->db->prepare("UPDATE rooms SET status = 'occupied' WHERE id = ?")
