@@ -1,0 +1,197 @@
+/* SAVE BUTTON AND TOUR FORM MESSAGES ON HOSTEL PAGES (Member 3) */
+
+.save-hostel-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 8px 14px;
+  border: 1px solid #d5dce5;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #102b46;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.save-hostel-button:hover {
+  border-color: #102b46;
+  background: #f4f6f8;
+}
+
+.save-hostel-button.is-saved {
+  border-color: #f1c2ca;
+  background: #fdf0f2;
+  color: #d0445a;
+}
+
+.save-hostel-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.tour-status {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tour-status.ok {
+  color: #187442;
+}
+
+.tour-status.error {
+  color: #c0392b;
+}
+
+
+/* STUDENT DASHBOARD: SAVED HOSTELS AND MY TOURS */
+
+.saved-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.saved-card {
+  border: 1px solid #e4e9ee;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.saved-card img,
+.saved-image-placeholder {
+  display: block;
+  width: 100%;
+  height: 140px;
+  object-fit: cover;
+  background: #eef3f7;
+}
+
+.saved-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #102b46;
+  font-size: 30px;
+}
+
+.saved-card-body {
+  padding: 16px;
+}
+
+.saved-card h3 {
+  color: #102b46;
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.saved-card p {
+  color: #7a8793;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.saved-card .saved-price {
+  color: #1e4c70;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.saved-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.saved-actions .primary-button {
+  margin-top: 0;
+}
+
+.tour-heading {
+  color: #102b46;
+  font-size: 16px;
+  margin: 6px 0 12px;
+}
+
+.tour-heading:not(:first-child) {
+  margin-top: 26px;
+}
+
+.tour-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #e4e9ee;
+}
+
+.tour-row h3 {
+  color: #102b46;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+
+.tour-row p {
+  color: #7a8793;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tour-note {
+  font-style: italic;
+}
+
+.tour-row-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.tour-none {
+  color: #7a8793;
+  font-size: 13px;
+  padding: 6px 0 4px;
+}
+
+.tour-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #eef0f3;
+  color: #5b6773;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.tour-badge.pending {
+  background: #fff6e5;
+  color: #9a6200;
+}
+
+.tour-badge.approved,
+.tour-badge.completed {
+  background: #e8f5ee;
+  color: #187442;
+}
+
+.tour-badge.rejected,
+.tour-badge.cancelled {
+  background: #fdeeee;
+  color: #c0392b;
+}
+
+@media (max-width: 700px) {
+  .tour-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

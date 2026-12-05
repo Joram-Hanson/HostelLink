@@ -24,6 +24,8 @@ if (!isStudentSessionValid()) {
     <title>Student Dashboard | HostelLink</title>
 
     <link rel="stylesheet" href="../../css/student.css">
+    <link rel="stylesheet" href="../../css/saved-tours.css">
+    <script src="../../js/student-saved-tours.js" defer></script>
 </head>
 
 <body>
@@ -148,14 +150,14 @@ if (!isStudentSessionValid()) {
                     <div class="summary-card">
                         <div class="summary-icon">♡</div>
                         <p>Saved Hostels</p>
-                        <h3>0</h3>
+                        <h3 id="savedHostelCount">0</h3>
                         <span>Your favourite hostels</span>
                     </div>
 
                     <div class="summary-card">
                         <div class="summary-icon">▦</div>
                         <p>My Tours</p>
-                        <h3>0</h3>
+                        <h3 id="tourRequestCount">0</h3>
                         <span>Tour requests</span>
                     </div>
 
@@ -261,7 +263,7 @@ if (!isStudentSessionValid()) {
                     <p>Keep all your favourite hostels in one place.</p>
                 </div>
 
-                <div class="content-card">
+                <div class="content-card" id="savedHostelsList">
                     <div class="empty-state">
                         <div class="empty-icon">♡</div>
                         <h3>No saved hostels</h3>
@@ -286,7 +288,7 @@ if (!isStudentSessionValid()) {
                     <p>View and track your hostel tour requests.</p>
                 </div>
 
-                <div class="content-card">
+                <div class="content-card" id="toursList">
                     <div class="empty-state">
                         <div class="empty-icon">▦</div>
                         <h3>No tour requests</h3>

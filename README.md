@@ -21,12 +21,10 @@ Admin and hostel manager logins, both dashboards, their API endpoints and permis
    5. `backend/004_seed_demo_rooms.sql` adds demo rooms.
    6. `backend/005_add_hostel_stats.sql` adds total rooms, floors and year built (synthetic demo values) to each hostel.
    7. `backend/006_add_room_status.sql` adds a status (available / reserved / occupied) to each room and marks some demo rooms as taken, so the hostel pages can show "N rooms left" and "Fully booked". The hostel API needs this file.
-   8. `backend/008_create_staff_tables.sql` adds the admin and hostel manager tables. Then create the first admin with `php backend/scripts/create_admin.php` (see [docs/ADMIN_AND_MANAGER.md](docs/ADMIN_AND_MANAGER.md)).
-   9. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
-
-   From the command line, run `mysql -u root -p < backend/000_create_student_auth_tables.sql` and so on for each file.
-
-   If an import stops with an error like `Duplicate entry '1' for key 'PRIMARY'`, (or `Duplicate column name 'total_rooms'` for `005`, `Duplicate column name 'status'` for `006`), that file was already imported and your data is fine. Move on to the next file. To start over from scratch, drop the `hostelink_db` database and import everything again from `000`.
+   8. `backend/007_create_booking_requests.sql` adds the `booking_requests` table for student room requests.
+   9. `backend/008_create_staff_tables.sql` adds the admin and hostel manager tables. Then create the first admin with `php backend/scripts/create_admin.php` (see [docs/ADMIN_AND_MANAGER.md](docs/ADMIN_AND_MANAGER.md)).
+   10. `backend/009_create_saved_hostels_and_tours.sql` adds the `saved_hostels` and `tour_requests` tables (see [docs/SAVED_HOSTELS_AND_TOURS.md](docs/SAVED_HOSTELS_AND_TOURS.md)).
+   11. Optional, for local testing only: `backend/dev/seed_test_student.sql` (see below).
 3. Create your config files. `backend/config/` is gitignored, so your real settings are never committed:
    - Copy `backend/config/db.example.php` to `backend/config/db.php` and set your MySQL username and password.
    - Copy `backend/config/mail.example.php` to `backend/config/mail.php`. It must exist even if you don't send email. To send real verification emails, fill in a Gmail address and a Gmail App Password.
