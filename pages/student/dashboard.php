@@ -453,7 +453,7 @@ if (!isStudentSessionValid()) {
 
     </div>
 
-    script>window.HOSTELLINK_CSRF = <?= json_encode((string)($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
+    <script>window.HOSTELLINK_CSRF = <?= json_encode((string)($_SESSION['csrf_token'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <script src="../../js/student.js"></script>
     <script src="../../js/student-bookings.js"></script>
 </body>
